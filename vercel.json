@@ -136,6 +136,11 @@
       "source": "/t/fonte/diploma-:tela",
       "destination": "/t/fonte/diploma/:tela",
       "permanent": true
+    },
+    {
+      "source": "/t/sigfin/feriado-form",
+      "destination": "/t/sigfin/feriados-bancarios",
+      "permanent": true
     }
   ]
 }

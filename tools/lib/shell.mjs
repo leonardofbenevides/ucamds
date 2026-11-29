@@ -3753,15 +3753,15 @@ ${FN_ANUNCIA}
     // a natureza não tem prazo nem nível: quem tem é o TIPO de natureza, uma
     // lista dentro do cadastro dela. Cada campo do diálogo diz em que parte
     // da linha entra (data-para → data-c), e o que mostrar quando vem vazio.
-    if (qual === 'adicionar-linha') {
-      var tabLinha = document.querySelector(botao.getAttribute('data-tabela') || '#__nenhum');
-      var dlgLinha = document.getElementById(botao.getAttribute('data-abre-dialogo') || '');
-      if (!tabLinha || !dlgLinha || !tabLinha.tBodies[0].rows.length) return;
-      var trLinha = tabLinha.tBodies[0].rows[0].cloneNode(true);
-      trLinha.removeAttribute('data-eco');
-      var nomeLinha = '';
-      Array.prototype.forEach.call(dlgLinha.querySelectorAll('[data-para]'), function (campo) {
-        var alvoLinha = trLinha.querySelector('[data-c="' + campo.getAttribute('data-para') + '"]');
+    /* A LINHA QUE O DIÁLOGO ESCREVE, para criar e para editar (ADR-096,
+     * variante Cadastro de apoio). Cada campo diz em que parte da linha entra
+     * (data-para → data-c). Data em <time> leva o datetime junto, e a célula
+     * com data-dia-de="data" recebe o dia da semana calculado: o dia é
+     * derivado, ninguém digita. Devolve o nome, que é a chave da linha. */
+    function linhaDoDialogo(dlg, tr, limpa) {
+      var nome = '';
+      Array.prototype.forEach.call(dlg.querySelectorAll('[data-para]'), function (campo) {
+        var alvoLinha = tr.querySelector('[data-c="' + campo.getAttribute('data-para') + '"]');
         if (!alvoLinha) return;
         var caixas = campo.querySelectorAll('input[type="checkbox"]');
         var selLinha = campo.querySelector('select');
@@ -3774,12 +3774,51 @@ ${FN_ANUNCIA}
           }).join(', ');
         } else if (selLinha) v = selLinha.options[selLinha.selectedIndex].text;
         else if (gatLinha) v = gatLinha.textContent.trim();
-        else if (txtLinha) { v = txtLinha.value.trim(); if (txtLinha.type !== 'number') txtLinha.value = ''; }
-        if (campo.getAttribute('data-para') === 'nome') nomeLinha = v;
+        else if (txtLinha) { v = txtLinha.value.trim(); if (limpa && txtLinha.type !== 'number') txtLinha.value = ''; }
+        if (campo.getAttribute('data-para') === 'nome') nome = v;
         if (!v) v = campo.getAttribute('data-vazio') || '—';
         else v = (campo.getAttribute('data-prefixo') || '') + v + (v === '1' && campo.hasAttribute('data-sufixo-um') ? campo.getAttribute('data-sufixo-um') : campo.getAttribute('data-sufixo') || '');
         alvoLinha.textContent = v;
+        var partes = v.split('/');
+        if (alvoLinha.tagName === 'TIME' && partes.length === 3) {
+          alvoLinha.setAttribute('datetime', partes[2] + '-' + partes[1] + '-' + partes[0]);
+        }
       });
+      Array.prototype.forEach.call(tr.querySelectorAll('[data-dia-de]'), function (cel) {
+        var fonte = tr.querySelector('[data-c="' + cel.getAttribute('data-dia-de') + '"]');
+        var p = fonte ? fonte.textContent.trim().split('/') : [];
+        var d = p.length === 3 ? new Date(+p[2], +p[1] - 1, +p[0]) : null;
+        if (d && !isNaN(d)) cel.textContent = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'][d.getDay()];
+      });
+      return nome;
+    }
+
+    /* EDITAR A LINHA NO DIÁLOGO: o dialogoScript abriu o diálogo preenchido
+     * com o que a linha mostra; confirmado, a linha muda no lugar. */
+    if (qual === 'editar-linha') {
+      var dlgEd = document.getElementById(botao.getAttribute('data-abre-dialogo') || '');
+      var trEd = botao.closest('tr');
+      if (!dlgEd || !trEd) return;
+      var antesEd = (trEd.querySelector('[data-c="nome"]') || botao).textContent.trim();
+      var nomeEd = linhaDoDialogo(dlgEd, trEd, false);
+      if (!nomeEd) return;
+      Array.prototype.forEach.call(trEd.querySelectorAll('[data-rotulo-linha]'), function (b) {
+        b.setAttribute('aria-label', b.getAttribute('data-rotulo-linha').replace('{nome}', nomeEd));
+      });
+      anuncia((nomeEd === antesEd ? nomeEd : antesEd + ' agora é ' + nomeEd) + '. Alterações salvas.', botao);
+      return eco(trEd);
+    }
+
+    if (qual === 'adicionar-linha') {
+      var tabLinha = document.querySelector(botao.getAttribute('data-tabela') || '#__nenhum');
+      var dlgLinha = document.getElementById(botao.getAttribute('data-abre-dialogo') || '');
+      if (!tabLinha || !dlgLinha || !tabLinha.tBodies[0].rows.length) return;
+      var trLinha = tabLinha.tBodies[0].rows[0].cloneNode(true);
+      trLinha.removeAttribute('data-eco');
+      // A molde pode estar escondida pelo recorte; a linha nova nasce à vista.
+      trLinha.hidden = false;
+      trLinha.removeAttribute('data-filtrado-fora');
+      var nomeLinha = linhaDoDialogo(dlgLinha, trLinha, true);
       if (!nomeLinha) return rotuloTemporario(botao, 'Faltou o nome');
       var repetida = Array.prototype.some.call(tabLinha.tBodies[0].rows, function (tr) {
         var n = tr.querySelector('[data-c="nome"]');
@@ -3789,7 +3828,12 @@ ${FN_ANUNCIA}
       Array.prototype.forEach.call(trLinha.querySelectorAll('[data-rotulo-linha]'), function (b) {
         b.setAttribute('aria-label', b.getAttribute('data-rotulo-linha').replace('{nome}', nomeLinha));
       });
-      tabLinha.tBodies[0].appendChild(trLinha);
+      // NA ORDEM DA LISTA (data-linha-ordem="data"): o feriado de abril não
+      // pode nascer depois do de janeiro do ano seguinte. Compara o datetime.
+      var ordem = botao.getAttribute('data-linha-ordem');
+      var chaveOrdem = function (tr) { var c = tr.querySelector('[data-c="' + ordem + '"]'); return c ? c.getAttribute('datetime') || c.textContent.trim() : ''; };
+      var depois = ordem && Array.prototype.filter.call(tabLinha.tBodies[0].rows, function (tr) { return chaveOrdem(tr) > chaveOrdem(trLinha); })[0];
+      tabLinha.tBodies[0].insertBefore(trLinha, depois || null);
       var contaLinha = document.querySelector('[data-campo="linhas"]');
       if (contaLinha) contaLinha.textContent = String(tabLinha.tBodies[0].rows.length);
       anuncia((botao.getAttribute('data-linha-msg') || '{nome} entrou na lista.').replace('{nome}', nomeLinha), botao);
@@ -6969,6 +7013,17 @@ export const dialogoScript = `
     if (campoExigido && !campoExigido.value.trim() && window.ucamErroDeCampo) {
       window.ucamErroDeCampo(campoExigido, botao.getAttribute('data-exige-msg') || 'Preencha este campo antes de continuar.');
       return;
+    }
+
+    // EDITAR A LINHA (ADR-096): o diálogo abre com o que a linha mostra, campo
+    // a campo pelo mesmo data-para → data-c com que o adicionar escreve.
+    if (botao.getAttribute('data-acao') === 'editar-linha') {
+      var trE = botao.closest('tr');
+      Array.prototype.forEach.call(d.querySelectorAll('[data-para]'), function (campo) {
+        var cel = trE && trE.querySelector('[data-c="' + campo.getAttribute('data-para') + '"]');
+        var ent = campo.querySelector('input:not([type="checkbox"]), textarea');
+        if (cel && ent) ent.value = cel.textContent.trim();
+      });
     }
 
     d.returnValue = '';

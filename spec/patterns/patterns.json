@@ -53,7 +53,8 @@
           ],
           "regras": [
             "Não tem faixa de atenção nem gráfico: nada aqui vence, e número no topo seria enfeite.",
-            "Inativar, não excluir, quando outro registro aponta para este."
+            "Inativar, não excluir, quando outro registro aponta para este.",
+            "Criar e editar usam o mesmo diálogo: cada campo diz em que célula entra (data-para → data-c); Novo acrescenta a linha (adicionar-linha, na ordem de data-linha-ordem) e o nome da linha, um botão, abre o diálogo preenchido (editar-linha). Campo derivado, como o dia da semana, é calculado (data-dia-de), nunca digitado. Com até cinco campos não há página de formulário; o lápis na linha repete o nome e sai."
           ]
         },
         {

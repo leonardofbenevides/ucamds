@@ -228,7 +228,8 @@
           "titulo": "Manter a lista",
           "passos": [
             "A lista vem do feriado mais próximo ao mais distante.",
-            "Novo feriado pede só data e descrição.",
+            "Novo feriado abre um diálogo com a data e a descrição. Salvo, ele entra na lista na ordem da data, com o dia da semana calculado.",
+            "Para corrigir um feriado, clique no nome dele: o mesmo diálogo abre preenchido.",
             "Inativar tira o efeito do feriado sem apagar o registro."
           ]
         }
@@ -236,20 +237,6 @@
       "duvidas": [
         { "pergunta": "Preciso cadastrar sábado e domingo?", "resposta": "Não. Fim de semana já é dia sem banco." },
         { "pergunta": "Feriado municipal vale só para a minha unidade?", "resposta": "Não. O feriado vale para todas as unidades." }
-      ]
-    },
-    "feriado-form": {
-      "objetivo": "Cadastrar ou editar um feriado bancário.",
-      "quem": "Tesouraria.",
-      "tarefas": [
-        {
-          "titulo": "Preencher o feriado",
-          "passos": [
-            "Escolha a Data. O dia da semana aparece sozinho na lista.",
-            "Escreva a Descrição (por exemplo, \"Proclamação da República\").",
-            "Clique em Salvar feriado."
-          ]
-        }
       ]
     },
     "competencia": {
