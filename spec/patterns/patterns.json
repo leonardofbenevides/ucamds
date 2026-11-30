@@ -452,7 +452,8 @@
             "Ações de leitura: imprimir, exportar, copiar"
           ],
           "regras": [
-            "Não tem primário: é leitura. Se alguém precisa mudar o dado, o caminho é um link para a tela que muda."
+            "Não tem primário: é leitura. Se alguém precisa mudar o dado, o caminho é um link para a tela que muda.",
+            "Ações de leitura em secundário (baixar, imprimir, copiar link); sair da ficha é fantasma (diploma/validacao)."
           ]
         }
       ]

@@ -4484,8 +4484,20 @@ ${FN_ANUNCIA}
       return;
     }
 
+    /* COPIAR O ENDEREÇO DA FICHA (30/11/2026, variante Ficha da ADR-096).
+     * Quem valida um diploma quer mandar a prova adiante: o link é o que
+     * se manda. data-copiar-valor troca o endereço da página, quando o
+     * endereço público é outro. */
+    if (qual === 'copiar-link') {
+      var endereco = botao.getAttribute('data-copiar-valor') || location.href;
+      var copiou = function () { rotuloTemporario(botao, 'Link copiado'); anuncia('Link copiado. Quem abrir vê esta mesma validação.', botao); };
+      if (navigator.clipboard) navigator.clipboard.writeText(endereco).then(copiou, copiou);
+      else copiou();
+      return;
+    }
+
     if (qual === 'email') {
-      var linha = (botao.closest('.ucam-section, .ucam-card') || document).querySelector('.ucam-codigo');
+      var linha =(botao.closest('.ucam-section, .ucam-card') || document).querySelector('.ucam-codigo');
       location.href = 'mailto:?subject=' + encodeURIComponent('Boleto da mensalidade') + '&body=' + encodeURIComponent('Linha digitável: ' + (linha ? linha.textContent.trim() : ''));
       return;
     }
