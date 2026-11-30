@@ -2745,6 +2745,26 @@ ${FN_ANUNCIA}
    * recusado em silêncio, que é o defeito que o design system combate no
    * legado. Nada dizia por que não foi.
    */
+  /* O ERRO MORA COM A DICA (30/11/2026). Na grade de formulário o campo é
+   * subgrade de TRÊS faixas da grade-mãe (rótulo, controle, dica), e subgrade
+   * não cria faixa: o erro, quarto filho, caía na mesma faixa da dica e era
+   * pintado por cima dela ("Preencha este campo" sobre "Procura pelo nome na
+   * base da unidade escolhida", Integrante do setor). Com dica, os dois
+   * entram num bloco só (.ucam-field__apoio), que ocupa a terceira faixa:
+   * a dica fica, porque costuma dizer COMO preencher, e o erro vem logo
+   * abaixo. Sem dica, o erro é a terceira faixa sozinho, como sempre foi. */
+  function poeErro(casca, caixa) {
+    var apoio = casca.querySelector(':scope > .ucam-field__apoio');
+    var dica = !apoio && casca.querySelector(':scope > .ucam-field__hint');
+    if (dica) {
+      apoio = document.createElement('div');
+      apoio.className = 'ucam-field__apoio';
+      casca.insertBefore(apoio, dica);
+      apoio.appendChild(dica);
+    }
+    (apoio || casca).appendChild(caixa);
+  }
+
   function erroDeCampo(campo, frase) {
     if (!campo.id) campo.id = 'campo-' + Math.random().toString(36).slice(2, 8);
     var id = campo.id + '-erro';
@@ -2756,7 +2776,7 @@ ${FN_ANUNCIA}
       caixa.setAttribute('role', 'alert');
       caixa.setAttribute('data-erro-do-script', '');
       var casca = campo.closest('.ucam-field') || campo.parentElement;
-      casca.appendChild(caixa);
+      poeErro(casca, caixa);
     }
     // role=alert anuncia sozinho ao entrar; não passa pela região viva, para
     // a mesma frase não ser dita duas vezes.
@@ -2770,6 +2790,7 @@ ${FN_ANUNCIA}
   // Os outros scripts da tela não enxergam esta função (cada um é uma
   // clausura): o diálogo de escolha precisa dela para recusar antes de abrir.
   window.ucamErroDeCampo = erroDeCampo;
+  window.ucamPoeErro = poeErro;
 
   /** Tira o erro que ESTE script pôs — nunca um que a tela declarou. */
   function semErroDeCampo(campo) {
@@ -6880,7 +6901,8 @@ export const confirmaScript = `
           erroV = document.createElement('span');
           erroV.className = 'ucam-field__error';
           erroV.id = idE;
-          obsV.insertAdjacentElement('afterend', erroV);
+          var cascaV = obsV.closest('.ucam-field');
+          if (cascaV && window.ucamPoeErro) window.ucamPoeErro(cascaV, erroV); else obsV.insertAdjacentElement('afterend', erroV);
         }
         erroV.textContent = 'Diga ao candidato qual documento falta para ' + (pedidas.length < 2 ? pedidas[0] : pedidas.slice(0, -1).join(', ') + ' e ' + pedidas[pedidas.length - 1]) + '.';
         obsV.setAttribute('aria-invalid', 'true');
@@ -7941,7 +7963,7 @@ export const intervaloScript = `
       e = document.createElement('span');
       e.className = 'ucam-field__error';
       e.id = id;
-      c.closest('.ucam-field').appendChild(e);
+      (window.ucamPoeErro ? window.ucamPoeErro(c.closest('.ucam-field'), e) : c.closest('.ucam-field').appendChild(e));
     }
     e.textContent = frase;
     c.setAttribute('aria-invalid', 'true');
@@ -8203,7 +8225,7 @@ export const mascaraScript = `
       e = document.createElement('span');
       e.className = 'ucam-field__error';
       e.id = id;
-      field.appendChild(e);
+      (window.ucamPoeErro ? window.ucamPoeErro(field, e) : field.appendChild(e));
     }
     e.textContent = frase;
     campo.setAttribute('aria-invalid', 'true');
@@ -8305,7 +8327,7 @@ export const dataScript = `
       e = document.createElement('span');
       e.className = 'ucam-field__error';
       e.id = id;
-      campo.closest('.ucam-field').appendChild(e);
+      (window.ucamPoeErro ? window.ucamPoeErro(campo.closest('.ucam-field'), e) : campo.closest('.ucam-field').appendChild(e));
     }
     e.textContent = frase;
     campo.setAttribute('aria-invalid', 'true');
@@ -8496,7 +8518,7 @@ ${FN_ANUNCIA}
     var id = c.id + '-periodo-erro', e = document.getElementById(id);
     var resto = (c.getAttribute('aria-describedby') || '').split(/\\s+/).filter(function (x) { return x && x !== id; });
     if (!frase) { if (e) e.remove(); c.removeAttribute('aria-invalid'); c.setAttribute('aria-describedby', resto.join(' ')); return; }
-    if (!e) { e = document.createElement('span'); e.className = 'ucam-field__error'; e.id = id; c.closest('.ucam-field').appendChild(e); }
+    if (!e) { e = document.createElement('span'); e.className = 'ucam-field__error'; e.id = id; (window.ucamPoeErro ? window.ucamPoeErro(c.closest('.ucam-field'), e) : c.closest('.ucam-field').appendChild(e)); }
     e.textContent = frase;
     c.setAttribute('aria-invalid', 'true');
     c.setAttribute('aria-describedby', [id].concat(resto).join(' '));

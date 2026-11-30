@@ -1120,6 +1120,15 @@ ${contentorAcima('duas-colunas')} {
   overflow-wrap: anywhere;
 }
 .ucam-field__hint  { color: var(--ucam-color-text-secondary); }
+/* Dica e erro juntos (o script os junta quando o erro aparece num campo com
+ * dica): um bloco só, porque na grade de formulário o campo tem três faixas
+ * e o erro não ganha uma quarta — caía por cima da dica. */
+.ucam-field__apoio {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+.ucam-field__apoio > :is(.ucam-field__hint, .ucam-field__error) { margin: 0; }
 .ucam-field__error { color: var(--ucam-color-feedback-danger-foreground); }
 
 .ucam-input,
