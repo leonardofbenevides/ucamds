@@ -2810,6 +2810,7 @@ ${FN_ANUNCIA}
     var alvo = e.target;
     if (!alvo || !alvo.getAttribute || alvo.getAttribute('aria-invalid') !== 'true') return;
     semErroDeCampo(alvo);
+    resumoSemCampo(alvo);
     // A recusa de acesso vale pelos DOIS campos: basta mexer em um para a
     // mensagem deixar de valer, e deixá-la na tela seria dizer que o novo
     // valor também está errado antes de tentar.
@@ -3090,14 +3091,100 @@ ${FN_ANUNCIA}
     if (primeiro) primeiro.focus();
   }
 
+  /* RESUMO DOS ERROS NO TOPO (30/11/2026, variante Seções da ADR-096). O
+   * Salvar conferia só o campo do nome: um formulário de cinco seções com o
+   * e-mail vazio na primeira seguia em frente. Agora todo obrigatório
+   * visível é conferido. Um erro só: o foco vai ao campo, como sempre. Dois
+   * ou mais: cada campo ganha o seu erro e, acima da primeira seção, um
+   * resumo diz quantos faltam com um link para cada um. O foco vai ao
+   * resumo, que se anuncia pelo título; os erros dos campos perdem o
+   * role=alert para não falarem todos juntos (ficam no aria-describedby).
+   * Ao corrigir, o item sai do resumo; sem itens, o resumo sai. */
+  function faltando(raiz, extra) {
+    var lista = Array.prototype.filter.call(raiz.querySelectorAll(
+      'input[aria-required="true"], input[required], select[aria-required="true"], select[required], textarea[aria-required="true"], textarea[required]'
+    ), function (c) {
+      return c.type !== 'checkbox' && c.type !== 'radio' && c.type !== 'hidden' && !c.disabled && c.getClientRects().length > 0;
+    });
+    if (extra && 'value' in extra && extra.tagName !== 'BUTTON' && lista.indexOf(extra) < 0) lista.push(extra);
+    return lista.filter(function (c) { return !String(c.value).trim(); }).sort(function (a, b) {
+      return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
+  }
+
+  function rotuloDoCampo(c) {
+    var l = c.id && document.querySelector('label[for="' + c.id + '"]');
+    return l ? l.textContent.replace(/\\*/g, '').replace(/\\s+/g, ' ').trim() : (c.getAttribute('aria-label') || 'Campo');
+  }
+
+  function tituloDoResumo(n) {
+    return n === 1 ? 'Falta 1 campo para salvar.' : 'Faltam ' + n + ' campos para salvar.';
+  }
+
+  function recusaEnvio(raiz, faltam) {
+    var velho = document.querySelector('[data-resumo-erros]');
+    if (velho) velho.remove();
+    faltam.forEach(function (c) { erroDeCampo(c, 'Preencha este campo para salvar.'); });
+    if (faltam.length === 1) return faltam[0].focus();
+    faltam.forEach(function (c) {
+      var e = document.getElementById(c.id + '-erro');
+      if (e) e.removeAttribute('role');
+    });
+    var caixa = document.createElement('div');
+    caixa.className = 'ucam-alert ucam-alert--danger ucam-resumo-erros';
+    caixa.setAttribute('data-resumo-erros', '');
+    caixa.setAttribute('role', 'group');
+    caixa.setAttribute('aria-labelledby', 'resumo-erros-titulo');
+    caixa.tabIndex = -1;
+    caixa.innerHTML =
+      '<svg class="ic" aria-hidden="true"><use href="#i-circleAlert"/></svg>' +
+      '<div class="ucam-alert__corpo"><p class="ucam-alert__titulo" id="resumo-erros-titulo"></p><ul class="ucam-resumo-erros__lista"></ul></div>';
+    caixa.querySelector('.ucam-alert__titulo').textContent = tituloDoResumo(faltam.length);
+    var ul = caixa.querySelector('ul');
+    faltam.forEach(function (c) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.className = 'ucam-link';
+      a.href = '#' + c.id;
+      a.textContent = rotuloDoCampo(c);
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    caixa.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var alvo = document.getElementById(a.getAttribute('href').slice(1));
+      if (!alvo) return;
+      e.preventDefault();
+      alvo.scrollIntoView({ block: 'center' });
+      alvo.focus({ preventScroll: true });
+    });
+    var secao = raiz.querySelector('.ucam-section');
+    if (secao) secao.parentNode.insertBefore(caixa, secao);
+    else raiz.insertBefore(caixa, raiz.firstChild);
+    caixa.focus();
+  }
+
+  function resumoSemCampo(campo) {
+    var caixa = document.querySelector('[data-resumo-erros]');
+    if (!caixa || !campo.id) return;
+    var a = caixa.querySelector('a[href="#' + campo.id + '"]');
+    if (a) a.closest('li').remove();
+    var n = caixa.querySelectorAll('li').length;
+    if (!n) return caixa.remove();
+    caixa.querySelector('.ucam-alert__titulo').textContent = tituloDoResumo(n);
+  }
+
   /* Leva ao registro criado (ver criadoScript): o nome vem de um campo ou,
    * quando é um dado já escolhido (a requerente, num cartão), do texto dele. */
   function vaiParaCriado(botao) {
     var campoNome = document.querySelector(botao.getAttribute('data-criado-nome') || '#__nenhum');
     var valorDe = function (c) { return !c ? '' : c.tagName === 'SELECT' ? ((c.options[c.selectedIndex] || {}).text || '') : ('value' in c && c.tagName !== 'BUTTON') ? c.value : c.textContent; };
     var nome = valorDe(campoNome).replace(/\\s+/g, ' ').trim();
-    if (campoNome && !nome && 'value' in campoNome) return erroDeCampo(campoNome, 'Preencha este campo para salvar.');
     var raizForm = botao.closest('form') || botao.closest('.ucam-main') || document;
+    // Todos os obrigatórios, não só o nome (variante Seções, ADR-096).
+    var faltam = faltando(raizForm, campoNome);
+    if (faltam.length) return recusaEnvio(raizForm, faltam);
     var campos = {};
     Array.prototype.forEach.call(raizForm.querySelectorAll('input[id], select[id], textarea[id], button[data-listbox][id]'), function (c) {
       if (c.type === 'checkbox' || c.type === 'radio' || c.type === 'hidden') return;

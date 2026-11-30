@@ -1118,6 +1118,9 @@ ${contentorAcima('duas-colunas')} {
   line-height: var(--ucam-typography-caption-line-height);
   /* Apoio com e-mail ou link não tem onde quebrar e vazava a 320px. */
   overflow-wrap: anywhere;
+  /* O erro do script é <p>: a margem do navegador o afastava 1em do campo
+   * (32px contra 17px da dica, 30/11/2026). O vão é da grade do campo. */
+  margin: 0;
 }
 .ucam-field__hint  { color: var(--ucam-color-text-secondary); }
 /* Dica e erro juntos (o script os junta quando o erro aparece num campo com
@@ -5422,6 +5425,15 @@ ${SISTEMAS.map((s) => '.ucam-icon-tile--' + s + ' { --ucam-tile-cor: var(--ucam-
 
 .ucam-alert__corpo > :first-child { margin-block-start: 0; }
 .ucam-alert__corpo > :last-child  { margin-block-end: 0; }
+
+/* Resumo dos erros (variante Seções): um link por campo que falta. */
+.ucam-resumo-erros__lista {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: var(--ucam-space-inline-xs);
+}
+.ucam-resumo-erros .ucam-link { color: inherit; text-decoration: underline; }
 
 .ucam-alert__titulo {
   margin: 0 0 var(--ucam-space-inline-xs);

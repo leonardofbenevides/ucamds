@@ -92,6 +92,7 @@
         }
       ],
       "duvidas": [
+        { "pergunta": "Apareceu \"Faltam campos para salvar\" no alto da página.", "resposta": "Clique em cada campo da lista para ir até ele e preencha. A lista some quando nada mais falta." },
         { "pergunta": "Apareceu que já existe usuário com esse CPF.", "resposta": "Cada CPF tem uma conta só. Procure a pessoa em Usuários; se estiver bloqueada, desbloqueie." }
       ]
     },

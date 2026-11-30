@@ -172,7 +172,8 @@
             "Ações na barra do título; resumo dos erros no topo quando o envio falha"
           ],
           "regras": [
-            "A seção diz para que serve o dado (sai impresso, abre o prazo), não repete o rótulo."
+            "A seção diz para que serve o dado (sai impresso, abre o prazo), não repete o rótulo.",
+            "O primário confere todos os obrigatórios. Um erro: foco no campo. Dois ou mais: erro em cada campo e resumo acima da primeira seção com um link por campo, que encolhe enquanto se corrige (gerencial/usuario-form)."
           ]
         },
         {
