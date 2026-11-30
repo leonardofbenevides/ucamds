@@ -4306,9 +4306,11 @@ ${FN_ANUNCIA}
       var formSenha = botao.closest('form');
       if (!formSenha) return;
       var senhas = formSenha.querySelectorAll('input[autocomplete="new-password"]');
-      if (senhas.length < 2) return;
+      if (!senhas.length) return;
       if (!senhas[0].value) return erroDeCampo(senhas[0], 'Digite a nova senha.');
-      if (senhas[1].value !== senhas[0].value) return erroDeCampo(senhas[1], 'As duas senhas precisam ser iguais.');
+      // Variante Acesso (ADR-096): um campo só, conferido pelo Mostrar senha.
+      // Tela antiga com confirmação ainda compara.
+      if (senhas[1] && senhas[1].value !== senhas[0].value) return erroDeCampo(senhas[1], 'As duas senhas precisam ser iguais.');
       var salva = document.querySelector('[data-senha-salva]');
       if (!salva) return;
       formSenha.hidden = true;

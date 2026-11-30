@@ -146,7 +146,8 @@
             "Um primário que diz o que acontece"
           ],
           "regras": [
-            "Erro de credencial não diz qual campo errou."
+            "Erro de credencial não diz qual campo errou.",
+            "Senha nova é um campo só com Mostrar senha: confere-se olhando, não digitando de novo (portal/definir-senha)."
           ]
         },
         {

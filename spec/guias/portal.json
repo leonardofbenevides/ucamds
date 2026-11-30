@@ -96,7 +96,7 @@
           "titulo": "Salvar a senha nova",
           "passos": [
             "Digite a senha nova.",
-            "Digite a mesma senha em Confirmar nova senha.",
+            "Clique no olho para conferir o que digitou.",
             "Clique em Salvar nova senha.",
             "Clique em Ir para a entrada e entre com o CPF e a senha nova."
           ]
