@@ -184,7 +184,8 @@
             "Salvar na barra do título; salvamento de rascunho dito no rodapé"
           ],
           "regras": [
-            "Tab anda na coluna, não na linha: quem lança nota lança a mesma avaliação para todos."
+            "Tab anda na coluna, não na linha: quem lança nota lança a mesma avaliação para todos.",
+            "A contagem do título anda enquanto se digita (data-grade-conta) e o rodapé da grade (data-grade-rascunho) diz quantos itens mudaram sem gravar, ou a hora da gravação: a mesma linha de base do Descartar e do Salvar."
           ]
         }
       ]

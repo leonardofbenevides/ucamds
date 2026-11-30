@@ -96,8 +96,8 @@
           "passos": [
             "Na barra de filtros, escolha da esquerda para a direita: Calendário, Regime, Curso, Disciplina oferecida e Turma.",
             "No último filtro, Prova em lançamento, escolha a prova cujas notas você vai digitar. Só a coluna dela fica editável.",
-            "Digite as notas. Vírgula ou ponto, tanto faz. A nota máxima aparece acima da tabela.",
-            "Clique em Salvar notas, no pé. Descartar alterações volta tudo ao que estava gravado."
+            "Digite as notas. Vírgula ou ponto, tanto faz. Tab desce para o próximo aluno, e a contagem ao lado do título diz quantas faltam.",
+            "Clique em Salvar notas, no alto. A linha abaixo da tabela diz quantas notas mudaram sem gravar; Descartar alterações volta tudo ao que estava gravado."
           ]
         }
       ],

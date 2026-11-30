@@ -2224,6 +2224,31 @@ export const estadoScript = `
     });
     return n;
   }
+  /* LANÇAMENTO EM GRADE (ADR-096). A contagem do título ([data-grade-conta])
+   * conta os campos preenchidos da tabela da seção, e o rodapé
+   * ([data-grade-rascunho]) diz o estado: nada mexido, quantas notas mudaram
+   * sem gravar, ou a hora da gravação. "Mudou" é o valor contra o
+   * defaultValue, a mesma linha de base que o Descartar e o Salvar usam. */
+  function grade(gravouAgora) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-grade-conta]'), function (c) {
+      var sec = c.closest('section');
+      var cx = sec ? sec.querySelectorAll('table input.ucam-input') : [];
+      var cheios = Array.prototype.filter.call(cx, function (i) { return i.value.trim(); }).length;
+      c.textContent = cheios + ' de ' + cx.length + ' ' + c.getAttribute('data-grade-conta');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-grade-rascunho]'), function (r) {
+      var sec = r.closest('section');
+      var mexidas = sec ? Array.prototype.filter.call(sec.querySelectorAll('table input.ucam-input'), function (i) { return i.value !== i.defaultValue; }).length : 0;
+      if (mexidas) r.textContent = (mexidas === 1 ? '1 nota mudou' : mexidas + ' notas mudaram') + ' e ainda não ' + (mexidas === 1 ? 'foi gravada' : 'foram gravadas') + '. Salvar notas grava para a turma.';
+      else if (gravouAgora) r.textContent = 'Gravado às ' + hora() + '.';
+      else if (!r.hasAttribute('data-gravado')) r.textContent = 'Nada mexido desde a última gravação.';
+      if (gravouAgora) r.setAttribute('data-gravado', '');
+    });
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target.closest && e.target.closest('section') && e.target.closest('section').querySelector('[data-grade-conta], [data-grade-rascunho]')) grade(false);
+  });
+
   function formGrava(escopo) {
     if (!escopo) return;
     Array.prototype.forEach.call(escopo.querySelectorAll('input, textarea'), function (c) {
@@ -4370,12 +4395,17 @@ ${FN_ANUNCIA}
     if (qual === 'descartar-form') {
       var escopoD = botao.closest('aside, form, .ucam-card') || document;
       var voltaram = formVolta(escopoD);
+      grade(false);
       anuncia(voltaram ? plural(voltaram, 'campo voltou', 'campos voltaram') + ' ao que está salvo.' : 'Nada a descartar: os campos estão como foram salvos.', botao);
       return;
     }
 
     if (qual === 'salvar') {
       formGrava(botao.closest('aside, form, .ucam-card'));
+      // A grade de lançamento mora fora do botão (ele está na barra do título):
+      // grava a seção dela e o rodapé diz a hora.
+      var gradeS = document.querySelector('[data-grade-rascunho]');
+      if (gradeS && !botao.closest('aside, form, .ucam-card')) { formGrava(gradeS.closest('section')); grade(true); }
       var gavetaS = botao.closest('.ucam-drawer');
       if (gavetaS && gavetaS.querySelector('[data-grava]')) return;
       eco(document.querySelector('tr[aria-selected="true"]'));

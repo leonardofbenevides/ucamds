@@ -3447,6 +3447,16 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
 .ucam-table tbody tr.ucam-table__grupo:hover { background-image: none; }
 .ucam-table.ucam-table tbody tr.ucam-table__grupo:hover > th::after { content: none; }
 
+/* O RODAPÉ DA GRADE DE LANÇAMENTO (ADR-096): o estado do rascunho, dito
+ * baixo e em cinza, logo sob a tabela — quantas notas mudaram sem gravar,
+ * ou a hora da gravação. É região viva: muda enquanto se digita. */
+.ucam-grade__rascunho {
+  margin: var(--ucam-space-stack-sm) 0 0;
+  font-size: var(--ucam-typography-caption-font-size);
+  line-height: var(--ucam-typography-caption-line-height);
+  color: var(--ucam-color-text-secondary);
+}
+
 /* 2. CABEÇALHO EM DOIS ANDARES. A fileira de cima (.ucam-table__grupos) só
  * nomeia grupos de colunas; quem rotula o dado continua sendo a de baixo, e é
  * por ela que o leitor de tela anuncia a célula (headers/id na marcação).
