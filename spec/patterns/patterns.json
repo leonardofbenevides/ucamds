@@ -325,7 +325,8 @@
             "Um gráfico de tendência no máximo"
           ],
           "regras": [
-            "Todo número leva a algum lugar: o indicador é link para a lista que o explica."
+            "Todo número leva a algum lugar: o indicador é link para a lista que o explica.",
+            "O meta do indicador é o link (ucam-link) e a variação diz a base da comparação, visível: +6 em 30 dias (gerencial/inicio)."
           ]
         },
         {
@@ -339,7 +340,8 @@
             "Exportar como secundário"
           ],
           "regras": [
-            "Gráfico sem tabela não entra: a tabela é a fonte acessível e é ela que se exporta."
+            "Gráfico sem tabela não entra: a tabela é a fonte acessível e é ela que se exporta.",
+            "O recorte do topo vale para os indicadores também: o select aponta o bloco por data-recorta-numeros e cada número traz o seu valor por recorte; o que não muda declara o escopo na contagem (polos/captacao)."
           ]
         }
       ]

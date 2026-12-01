@@ -4148,7 +4148,7 @@ ${FN_ANUNCIA}
      * marcadas. Cada campo do bloco diz em que parte da linha entra
      * (data-lote-campo → data-c). Campo vazio é erro do campo, não do lote. */
     if (qual === 'lote-preencher') {
-      var blocoP = botao.closest('[data-lote-edicao]');
+      var blocoP = botao.closest('[data-lote-edicao]') || document.querySelector('[data-lote-edicao]');
       var tabP = document.querySelector(botao.getAttribute('data-tabela') || 'table');
       if (!blocoP || !tabP) return;
       var camposP = Array.prototype.slice.call(blocoP.querySelectorAll('[data-lote-campo]'));
@@ -6187,6 +6187,17 @@ ${FN_ANUNCIA}
       document.getElementById(grupo.getAttribute('aria-controls') || '') || grupo.closest('.ucam-corpo, main'),
       b.getAttribute('data-valor'),
     );
+  });
+
+  /* O RECORTE POR SELECT (01/12/2026, tela-modelo de Análise): o Polo da
+   * Captação filtrava a tabela e deixava os indicadores dizendo "em 4 polos".
+   * O select (que vira listbox) aponta o bloco que reconsulta por
+   * data-recorta-numeros; o valor escolhido é a chave do cenário. O atributo
+   * não é data-cenario porque o cenario() reescreveria o próprio botão. */
+  document.addEventListener('change', function (e) {
+    var g = e.target.closest && e.target.closest('[data-recorta-numeros]');
+    if (!g) return;
+    cenario(document.getElementById(g.getAttribute('data-recorta-numeros')), g.getAttribute('data-valor') || g.value || '');
   });
 
   /* ------------------------------------------- preferências da caixa ---- */

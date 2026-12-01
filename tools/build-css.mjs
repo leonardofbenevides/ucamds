@@ -16127,7 +16127,13 @@ ${acima('nav-fixa')} {
    * área sobrando. O teto abaixo continua valendo. */
   inline-size: max-content;
   max-inline-size: calc(100vw - var(--ucam-lado, 0px) - 2rem);
+  /* Fixa, ela não quebra a fileira: quem cede é a contagem, por dentro. A
+   * base de 14rem da contagem passava do texto curto ("1 plano selecionado")
+   * e a barra, medida pelo texto, mandava o "Limpar" para uma segunda linha
+   * (01/12/2026, Datas de vencimento). */
+  flex-wrap: nowrap;
 }
+.ucam-lote > .ucam-lote__contagem { flex: 0 1 auto; min-inline-size: 0; }
 .ucam-main:has(.ucam-lote:not([hidden])) { padding-block-end: 5.5rem; }
 /* No celular, a largura toda no pé: centrada e em pílula, a 390px ela
  * quebrava em três linhas e virava uma bolha. */
@@ -16138,9 +16144,11 @@ ${abaixo('nav-fixa')} {
     inline-size: auto;
     max-inline-size: none;
     justify-content: space-between;
+    flex-wrap: wrap;
     row-gap: var(--ucam-space-inline-xs);
     border-radius: var(--ucam-radius-surface);
   }
+  .ucam-lote > .ucam-lote__contagem { flex: 1 1 14rem; }
   .ucam-main:has(.ucam-lote:not([hidden])) { padding-block-end: 8rem; }
 }
 

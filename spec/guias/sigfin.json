@@ -288,7 +288,7 @@
             "Use os filtros acima da tabela para achar os planos: competência, tipo de curso e unidade.",
             "Marque os planos que vão receber as datas novas.",
             "Em Novas datas, preencha o Vencimento (até quando paga sem multa) e o Pagamento antecipado (até quando vale o desconto).",
-            "Clique em Aplicar aos marcados. A coluna Situação mostra o andamento."
+            "Na barra que aparece no pé da tela, clique em Aplicar datas. A coluna Situação mostra o andamento."
           ]
         }
       ],
