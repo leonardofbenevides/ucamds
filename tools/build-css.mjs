@@ -11788,6 +11788,17 @@ ${abaixo('controle-deitado')} {
   position: sticky;
   inset-block-end: 0;
   /* Acima do cabeçalho de tabela grudado (z-index 2, e 3 na coluna fixa): com
+/* RENTE AO CAMPO (01/12/2026). As decisões que dependem de um texto (Pedir ao
+ * aluno, Concluir, abaixo do parecer) vão FORA da caixa, numa fileira logo
+ * abaixo dela. Sem o fio nem o respiro do rodapé de formulário: a fileira é
+ * do campo, não fecha uma seção. A dica "obrigatório para concluir" saiu —
+ * o erro do clique diz isso na hora em que importa. */
+.ucam-form-actions--rente {
+  padding-block-start: 0;
+  margin-block-start: var(--ucam-space-stack-sm);
+  box-shadow: none;
+}
+
    * z auto, o thead da tabela seguinte aparecia POR BAIXO da barra e pegava o
    * toque — em 768px, o ponto (650, 838) da Grupo × Menu caía no "Concedido
    * em". Abaixo de z.sticky de propósito: a barra de visão, que gruda no topo,

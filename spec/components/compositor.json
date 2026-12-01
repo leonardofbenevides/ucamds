@@ -3,7 +3,7 @@
   "id": "compositor",
   "name": "Compositor",
   "selector": "ucam-compositor",
-  "status": "review",
+  "status": "draft",
   "version": "0.1.0",
   "since": "0.1.0",
   "category": "formulario",
