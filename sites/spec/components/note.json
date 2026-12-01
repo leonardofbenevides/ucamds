@@ -5,7 +5,7 @@
   "selector": "ucam-site-note",
   "status": "review",
   "version": "0.1.0",
-  "since": "0.23.0",
+  "since": "0.24.0",
   "category": "conteudo",
   "description": "A nota à margem: um rótulo, uma frase e, se houver, um link, atrás de um fio da marca. Acompanha o texto ao lado: a avaliação da CAPES junto da apresentação, a regra do envio junto dos grupos de trabalho.",
   "quando_usar": [

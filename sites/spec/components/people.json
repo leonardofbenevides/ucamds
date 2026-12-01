@@ -5,7 +5,7 @@
   "selector": "ucam-site-people",
   "status": "review",
   "version": "0.1.0",
-  "since": "0.23.0",
+  "since": "0.24.0",
   "category": "conteudo",
   "description": "Uma lista de pessoas: o corpo docente, os comitês de um evento. O nome, as linhas que dizem quem é e, se houver, o papel e um link. Itens separados por fio, numa grade que se reparte sozinha.",
   "quando_usar": [

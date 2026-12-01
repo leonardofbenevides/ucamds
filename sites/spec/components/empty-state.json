@@ -5,7 +5,7 @@
   "selector": "ucam-site-empty-state",
   "status": "review",
   "version": "0.1.0",
-  "since": "0.23.0",
+  "since": "0.24.0",
   "category": "feedback",
   "description": "O lugar de uma seção que ainda não tem conteúdo: diz o que falta e, se houver, para onde ir. Contorno tracejado, sem fundo.",
   "quando_usar": [
