@@ -142,7 +142,7 @@
     {
       "parte": "loading",
       "obrigatorio": false,
-      "descricao": "Skeleton de linhas DENTRO da tabela, sob o cabeçalho real: cinco linhas na altura da linha de verdade, tabela em aria-busy, paginação escondida. Nunca overlay de tela cheia. No Trilho A é um tbody.ucam-table__carregando com uma .ucam-skeleton por célula; as colunas de seleção e de ações ficam vazias. Nas telas de referência, ?estado=carregando e ?estado=erro mostram os dois estados em qualquer listagem."
+      "descricao": "Na PRIMEIRA carga (nenhuma linha ainda): skeleton de linhas DENTRO da tabela, sob o cabeçalho real: cinco linhas na altura da linha de verdade, tabela em aria-busy, paginação escondida. Nunca overlay de tela cheia. No Trilho A é um tbody.ucam-table__carregando com uma .ucam-skeleton por célula; as colunas de seleção e de ações ficam vazias. Nas telas de referência, ?estado=carregando e ?estado=erro mostram os dois estados em qualquer listagem. Na ATUALIZAÇÃO (filtro, página, ordenação, Atualizar) não há esqueleto: as linhas antigas ficam, a tabela fica aria-busy e o giro aparece ao lado do título da tela (UcamPageHeader [busy]; no Trilho A, window.ucamEspera). A região viva não repete \"Carregando\" — fala a contagem quando o resultado chega. Nas telas de referência, ?estado=atualizando."
     },
     {
       "parte": "error",

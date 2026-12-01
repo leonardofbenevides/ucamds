@@ -154,6 +154,12 @@
       "tipo": "boolean",
       "default": "false",
       "descricao": "Mantém título e ações visíveis em listagem longa."
+    },
+    {
+      "nome": "busy",
+      "tipo": "boolean",
+      "default": "false",
+      "descricao": "O conteúdo da tela está sendo trocado (filtro, página, ordenação, Atualizar). Um Spinner pequeno aparece ao lado do título depois de 300ms e fica ao menos 500ms. Não serve para a primeira carga, que é Skeleton no lugar do conteúdo. O aria-busy é da região que atualiza, não do cabeçalho."
     }
   ],
   "estados": [
@@ -311,7 +317,7 @@
       "raiz": ".ucam-page-header",
       "nota": "Nas telas com .ucam-viewbar ele não aparece: a barra de visão o substitui, e as duas peças juntas desenhariam dois títulos de página empilhados."
     },
-    "trilho_b": "ui/projects/ui/src/lib/ucam/page-header/ucam-page-header.ts — <ucam-page-header>. Implementação nossa. Entradas: variante, title, count, description, breadcrumb, backLink, sticky, favorite. (Entrada escrita em 29/09/2026 a partir do código; o contrato manda nos nomes.)"
+    "trilho_b": "ui/projects/ui/src/lib/ucam/page-header/ucam-page-header.ts — <ucam-page-header>. Implementação nossa. Entradas: variante, title, count, description, breadcrumb, backLink, sticky, favorite, busy. (Entrada escrita em 29/09/2026 a partir do código; o contrato manda nos nomes.)"
   },
   "eventos": [
     {

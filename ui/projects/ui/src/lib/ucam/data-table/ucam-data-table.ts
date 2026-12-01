@@ -26,6 +26,8 @@ import { UcamBadge, type UcamBadgeTone } from '../badge/ucam-badge';
 import { UcamAvatar } from '../avatar/ucam-avatar';
 import { UcamMenu, UcamMenuTrigger, type UcamMenuItem } from '../menu/ucam-menu';
 import { UcamTableFaixa } from './ucam-table-faixa';
+import { UcamSkeleton } from '../skeleton/ucam-skeleton';
+import { esperaVisivel } from '../espera/espera';
 
 /**
  * Contrato: spec/components/data-table.json
@@ -128,7 +130,7 @@ const ALINHAMENTO: Record<UcamColumnType, 'start' | 'end' | 'center'> = {
 @Component({
   selector: 'ucam-data-table',
   exportAs: 'ucamDataTable',
-  imports: [NgTemplateOutlet, UcamIcon, UcamBadge, UcamMenu, UcamMenuTrigger, UcamAvatar, UcamSelect],
+  imports: [NgTemplateOutlet, UcamIcon, UcamBadge, UcamMenu, UcamMenuTrigger, UcamAvatar, UcamSelect, UcamSkeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'ucam-data-table-host' },
@@ -327,14 +329,37 @@ const ALINHAMENTO: Record<UcamColumnType, 'start' | 'end' | 'center'> = {
             }
           }
         </tbody>
+        <!--
+          PRIMEIRA CARGA: ainda não há linha nenhuma, e o esqueleto segura o
+          lugar delas sob o cabeçalho real — cinco linhas na altura da linha
+          de verdade, a largura variando por coluna para não ler como dado
+          (o tbody.ucam-table__carregando do Trilho A). Só depois de 300ms.
+
+          ATUALIZAÇÃO (filtro, página, ordenação) NÃO tem esqueleto: as linhas
+          antigas ficam, com aria-busy, e quem gira é o título da tela
+          (UcamPageHeader [busy]). Contrato skeleton.json, limites.
+        -->
+        @if (primeiraCarga() && mostraEspera()) {
+          <tbody class="ucam-table__carregando" aria-hidden="true">
+            @for (r of cincoLinhas; track r) {
+              <tr>
+                @if (selectable() !== 'none') {
+                  <td class="td--selecao"></td>
+                }
+                @for (col of colunasVisiveis(); track col.key; let c = $index) {
+                  <td [class.td--acoes]="col.type === 'actions'">
+                    @if (col.type !== 'actions') {
+                      <ucam-skeleton variant="table-row" [width]="larguraEsqueleto(r, c)" />
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        }
       </table>
 
-      @if (state() === 'loading') {
-        <!-- O conteúdo anterior NÃO é removido: tirar as linhas durante o
-             carregamento faz a página saltar e apaga o que a pessoa estava
-             lendo. O aria-busy na região é quem avisa. -->
-        <p class="ucam-table__estado">Carregando {{ itemLabel() }}…</p>
-      } @else if (state() === 'error') {
+      @if (state() === 'error') {
         <div class="ucam-table__estado">
           <p>Não foi possível carregar {{ itemLabel() }}.</p>
           <button type="button" class="ucam-btn ucam-btn--secondary" (click)="retry.emit()">
@@ -1090,9 +1115,23 @@ export class UcamDataTable<T extends Record<string, unknown> = Record<string, un
     }
   }
 
+  /** Sem linha nenhuma ainda: esqueleto. Com linhas: elas ficam (atualização). */
+  protected readonly primeiraCarga = computed(() => this.state() === 'loading' && this.rows().length === 0);
+  protected readonly mostraEspera = esperaVisivel(() => this.state() === 'loading');
+  protected readonly cincoLinhas = [0, 1, 2, 3, 4];
+  /** As larguras do Trilho A (72, 48, 88%; linha par 60%): variam para não ler como grade de dado. */
+  protected larguraEsqueleto(linha: number, coluna: number): string {
+    if (linha % 2 === 1) return '60%';
+    return ['72%', '48%', '88%'][coluna % 3];
+  }
+
   protected readonly resumo = computed(() => {
     const n = this.rows().length;
-    if (this.state() === 'loading') return `Carregando ${this.itemLabel()}`;
+    // "Carregando" é dito UMA vez, na primeira carga. Na atualização a região
+    // viva guarda a contagem anterior e só fala quando o resultado chega —
+    // repetir "Carregando" a cada filtro é o que o contrato proíbe.
+    if (this.primeiraCarga()) return `Carregando ${this.itemLabel()}`;
+    if (this.state() === 'loading') return `${n} ${this.itemLabel()}`;
     if (this.state() === 'error') return `Falha ao carregar ${this.itemLabel()}`;
     if (n === 0) return `Nenhum resultado`;
     return `${n} ${this.itemLabel()}`;

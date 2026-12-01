@@ -9,8 +9,8 @@
   "category": "feedback",
   "description": "Marcador de conteúdo em carregamento, com a forma aproximada do que vai chegar. Existe para substituir o overlay bloqueante de tela cheia do legado — ver ADR-005.",
   "quando_usar": [
-    "Uma tabela, lista ou painel está carregando e a forma do que vem já é conhecida.",
-    "A espera é de duração desconhecida — se a fração fosse conhecida, seria progress.",
+    "Uma tabela, lista, cartão ou ficha carrega pela primeira vez e a forma do que vem já é conhecida.",
+    "A espera é de duração desconhecida, entre ~300ms e ~10s — se a fração fosse conhecida, seria Progress.",
     "O legado cobria a tela inteira com um overlay bloqueante e isso vai sair (ADR-005)."
   ],
   "evidencia": {
@@ -94,10 +94,10 @@
   "limites": {
     "regras": [
       "Nunca em tela cheia sobre conteúdo existente. Skeleton ocupa o lugar do que está chegando, não cobre o que já está lá.",
-      "Não usar para operação disparada por botão — quem indica é a prop loading do próprio botão.",
-      "Não usar para esperas abaixo de ~300ms: o piscar incomoda mais do que a espera.",
-      "Acima de ~10 segundos, skeleton deixa de ser adequado; use indicador de progresso com etapa nomeada e possibilidade de cancelar.",
-      "Recarregar dados já visíveis não usa skeleton: mantenha o conteúdo antigo com aria-busy e uma indicação discreta, para não fazer a tela piscar."
+      "Não usar para operação disparada por botão — quem indica é a prop loading do próprio botão (Spinner).",
+      "Não usar para esperas abaixo de ~300ms: o indicador só aparece se a resposta passar de 300ms e, uma vez visível, fica pelo menos ~500ms. Piscar incomoda mais do que esperar.",
+      "Acima de ~10 segundos, skeleton deixa de ser adequado; use Progress com etapa nomeada e possibilidade de cancelar.",
+      "Recarregar dados já visíveis (filtro, página, ordenação, atualizar) não usa skeleton: o conteúdo antigo fica, a região entra em aria-busy e um Spinner pequeno aparece ao lado do título dela. Trocar por esqueleto faz a tela piscar e perde a posição de quem estava lendo."
     ],
     "motivo": "ADR-005. O overlay CARREGANDO existia porque não havia alternativa especificada."
   },
@@ -194,6 +194,11 @@
       "faca": "Anunciar o resultado quando o conteúdo chega: 12 requerimentos carregados.",
       "evite": "'Aguarde enquanto as informações estão sendo processadas...'",
       "porque": "O usuário não precisa ser instruído a esperar; precisa saber o que chegou."
+    },
+    {
+      "faca": "Ao aplicar um filtro ou mudar de página, manter as linhas antigas com aria-busy e um Spinner ao lado do título.",
+      "evite": "Apagar a tabela e redesenhar o esqueleto a cada filtro.",
+      "porque": "A pessoa estava lendo aquelas linhas; o esqueleto faz a tela piscar e a contagem some por um instante."
     }
   ],
   "vs": [
@@ -204,8 +209,13 @@
     },
     {
       "componente": "spinner",
-      "diferenca": "Skeleton segura o lugar e a forma do conteúdo que vem; Spinner diz que um controle está esperando, sem forma nenhuma.",
-      "escolha": "Bloco de conteúdo: Skeleton. Controle: Spinner."
+      "diferenca": "Skeleton segura o lugar e a forma de um conteúdo que ainda não existe na tela; Spinner diz que algo que já está na tela — um controle, ou uma região que se atualiza — espera resposta.",
+      "escolha": "Pergunte o que está esperando. Conteúdo que ainda não está na tela (primeira carga de tabela, lista, cartão, ficha): Skeleton no lugar dele. Controle que a pessoa acionou (Salvar, select buscando opções, CEP): Spinner dentro do controle. Conteúdo que já está na tela e vai ser trocado (filtro, página, ordenação, recarregar): o conteúdo antigo fica, a região entra em aria-busy e um Spinner pequeno aparece ao lado do título dela — nunca Skeleton, que faria a tela piscar."
+    },
+    {
+      "componente": "progress",
+      "diferenca": "Skeleton e Spinner não sabem quanto falta; Progress sabe. Quando a fração é conhecida, mostrá-la vale mais que qualquer forma ou giro.",
+      "escolha": "Fração conhecida (24 de 40, upload em curso) ou espera acima de ~10s: Progress, com a etapa nomeada e como cancelar. Duração desconhecida e curta: Skeleton para conteúdo, Spinner para controle."
     }
   ],
   "implementacao": {
@@ -214,6 +224,6 @@
       "raiz": ".ucam-skeleton",
       "nota": "A animação respeita prefers-reduced-motion na própria folha. O anúncio do carregamento é do markup — o esqueleto sozinho é invisível para quem ouve."
     },
-    "trilho_b": "ui/projects/ui/src/lib/ucam/skeleton/ucam-skeleton.ts — <ucam-skeleton>. Substitui o overlay CARREGANDO de tela cheia. Entradas: variant, lines, count, width. (Entrada escrita em 29/09/2026 a partir do código; o contrato manda nos nomes.)"
+    "trilho_b": "ui/projects/ui/src/lib/ucam/skeleton/ucam-skeleton.ts — <ucam-skeleton>. Substitui o overlay CARREGANDO de tela cheia. Entradas: variant, lines, count, width. A <ucam-data-table state=\"loading\"> sem linhas desenha o tbody.ucam-table__carregando com ele (cinco linhas, depois de 300ms); com linhas, as mantém e não desenha esqueleto. (Entrada escrita em 29/09/2026 a partir do código; o contrato manda nos nomes.)"
   }
 }

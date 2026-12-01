@@ -7,9 +7,10 @@
   "version": "0.1.0",
   "since": "0.2.0",
   "category": "feedback",
-  "description": "O círculo que gira enquanto algo curto termina: dentro do botão que salva, no select que carrega opções, na moldura que abre um sistema. Não diz quanto falta — para isso é Progress — e não segura o lugar do conteúdo — para isso é Skeleton.",
+  "description": "O círculo que gira enquanto algo que já está na tela espera resposta: o botão que salva, o select que busca opções, a tabela que aplica um filtro, a moldura que abre um sistema. Não diz quanto falta — para isso é Progress — e não segura o lugar de conteúdo que ainda não chegou — para isso é Skeleton.",
   "quando_usar": [
-    "Espera curta e de duração desconhecida, presa a um controle: o botão Salvar enquanto o servidor responde.",
+    "Espera curta e de duração desconhecida, presa a um controle: o botão Salvar enquanto o servidor responde, o select buscando opções.",
+    "Uma região que já mostra conteúdo está sendo atualizada (filtro aplicado, página seguinte, ordenação): Spinner pequeno ao lado do título, com o conteúdo antigo no lugar.",
     "Abertura de um sistema ou de um painel, com a frase do que está abrindo ao lado."
   ],
   "evidencia": {
@@ -58,11 +59,12 @@
   ],
   "limites": {
     "regras": [
-      "Lista, tabela ou cartão carregando: Skeleton, que mostra a forma do que vem.",
-      "Espera longa com quantidade conhecida (importar 1.200 linhas): Progress.",
+      "Lista, tabela ou cartão carregando pela primeira vez: Skeleton, que mostra a forma do que vem. Spinner sozinho no meio de uma área vazia é sempre o componente errado.",
+      "Espera longa com quantidade conhecida (importar 1.200 linhas) ou acima de ~10s: Progress.",
+      "Abaixo de ~300ms o giro não aparece; uma vez visível, fica pelo menos ~500ms. O bloqueio do clique duplo (aria-busy) é imediato — só o desenho espera.",
       "Nunca um overlay girando sobre a tela inteira: o resto da tela continua utilizável."
     ],
-    "criterio": "Espera curta presa a um controle: Spinner."
+    "criterio": "Espera curta de algo que já está na tela — um controle, ou uma região que se atualiza: Spinner."
   },
   "acessibilidade": {
     "papel": "status quando tem rótulo; nenhum quando é decorativo",
@@ -133,15 +135,21 @@
   "vs": [
     {
       "componente": "skeleton",
-      "diferenca": "Skeleton segura o lugar e a forma do conteúdo que vem; Spinner diz que um controle está esperando, sem forma nenhuma.",
-      "escolha": "Bloco de conteúdo: Skeleton. Controle: Spinner."
+      "diferenca": "Skeleton segura o lugar e a forma de um conteúdo que ainda não existe na tela; Spinner diz que algo que já está na tela — um controle, ou uma região que se atualiza — espera resposta.",
+      "escolha": "Pergunte o que está esperando. Conteúdo que ainda não está na tela (primeira carga de tabela, lista, cartão, ficha): Skeleton no lugar dele. Controle que a pessoa acionou (Salvar, select buscando opções, CEP): Spinner dentro do controle. Conteúdo que já está na tela e vai ser trocado (filtro, página, ordenação, recarregar): o conteúdo antigo fica, a região entra em aria-busy e um Spinner pequeno aparece ao lado do título dela — nunca Skeleton, que faria a tela piscar."
+    },
+    {
+      "componente": "progress",
+      "diferenca": "Skeleton e Spinner não sabem quanto falta; Progress sabe. Quando a fração é conhecida, mostrá-la vale mais que qualquer forma ou giro.",
+      "escolha": "Fração conhecida (24 de 40, upload em curso) ou espera acima de ~10s: Progress, com a etapa nomeada e como cancelar. Duração desconhecida e curta: Skeleton para conteúdo, Spinner para controle."
     }
   ],
   "implementacao": {
     "trilho_a": {
       "contrato": "<svg class=\"ic ucam-spinner\" aria-hidden=\"true\"><use href=\"#i-loaderCircle\"/></svg>, no tamanho do ícone do lugar. Com frase: um span role=status em volta.",
-      "raiz": ".ucam-spinner"
+      "raiz": ".ucam-spinner",
+      "nota": "Região que atualiza: window.ucamEspera(regiao, trabalho, { gatilho }) (esperaScript, lib/shell.mjs) põe aria-busy na hora e o giro .ucam-espera ao lado do título depois de 300ms, por no mínimo 500ms. Nas telas de referência, o botão Atualizar usa ele, e ?estado=atualizando mostra o retrato parado."
     },
-    "trilho_b": "ui/projects/ui/src/lib/ucam/spinner/ucam-spinner.ts — <ucam-spinner>. Entradas: label, labelHidden."
+    "trilho_b": "ui/projects/ui/src/lib/ucam/spinner/ucam-spinner.ts — <ucam-spinner>. Entradas: label, labelHidden. O relógio de 300/500ms é esperaVisivel() (ui/projects/ui/src/lib/ucam/espera/espera.ts), usado pelo <ucam-page-header [busy]> para a região que atualiza."
   }
 }

@@ -45,6 +45,7 @@ export * from './lib/ucam/skeleton';
 export * from './lib/ucam/empty-state';
 export * from './lib/ucam/progress';
 export * from './lib/ucam/spinner';
+export * from './lib/ucam/espera';
 export * from './lib/ucam/toast';
 export * from './lib/ucam/prazo';
 export * from './lib/ucam/relogio';

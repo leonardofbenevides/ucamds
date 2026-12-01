@@ -180,6 +180,16 @@
       "componente": "stepper",
       "diferenca": "Stepper conta ETAPAS NOMEADAS e diz em qual delas se está; Progress é uma proporção sem nome — quanto de um todo foi cumprido. Etapa tem título; fração tem só número.",
       "escolha": "O que importa é o quanto: upload do arquivo, ocupação de uma meta."
+    },
+    {
+      "componente": "skeleton",
+      "diferenca": "Skeleton e Spinner não sabem quanto falta; Progress sabe. Quando a fração é conhecida, mostrá-la vale mais que qualquer forma ou giro.",
+      "escolha": "Fração conhecida (24 de 40, upload em curso) ou espera acima de ~10s: Progress, com a etapa nomeada e como cancelar. Duração desconhecida e curta: Skeleton para conteúdo, Spinner para controle."
+    },
+    {
+      "componente": "spinner",
+      "diferenca": "Skeleton e Spinner não sabem quanto falta; Progress sabe. Quando a fração é conhecida, mostrá-la vale mais que qualquer forma ou giro.",
+      "escolha": "Fração conhecida (24 de 40, upload em curso) ou espera acima de ~10s: Progress, com a etapa nomeada e como cancelar. Duração desconhecida e curta: Skeleton para conteúdo, Spinner para controle."
     }
   ],
   "acessibilidade": {

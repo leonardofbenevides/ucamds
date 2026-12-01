@@ -31,6 +31,7 @@ import { listboxScript } from './select-listbox.mjs';
 export const COMPONENTE = [
   'semPularScript',
   'toastScript',
+  'esperaScript',
   'navScript',
   'buscaGlobalScript',
   'atalhoBuscaScript',

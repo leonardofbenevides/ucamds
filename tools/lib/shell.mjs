@@ -10061,6 +10061,83 @@ export const semPularScript = `
 })();
 `.trim();
 
+/* A ESPERA DE UMA REGIÃO QUE JÁ ESTÁ NA TELA (01/12/2026; skeleton.json e
+ * spinner.json, "o que está esperando?"). Filtro, página, ordenação e
+ * Atualizar trocam um conteúdo que a pessoa está lendo: esqueleto faria a tela
+ * piscar. O conteúdo antigo fica, e
+ *   - aria-busy entra NA HORA na região (e no botão que disparou, que vira
+ *     aria-disabled: o clique duplo é barrado antes de qualquer desenho);
+ *   - o Spinner só aparece se a espera passar de 300ms, ao lado do título da
+ *     região, e uma vez visível fica pelo menos 500ms — piscar incomoda mais
+ *     do que esperar.
+ *
+ *   window.ucamEspera(regiao, trabalho, { gatilho, titulo }) → Promise
+ *
+ * trabalho é uma Promise ou uma função que devolve uma. O título é, nesta
+ * ordem: opcoes.titulo, o primeiro título de cartão/seção/h2/h3 dentro da
+ * região, o h1 da barra da tela. Sem título, o giro vai no próprio gatilho.
+ * Quem anuncia o RESULTADO ("12 requerimentos") é quem chamou — o giro é
+ * decorativo, e "Carregando" não é dito. */
+export const esperaScript = `
+(function () {
+  var ATRASO = 300, MINIMO = 500;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function titulo(regiao, opcoes) {
+    if (opcoes.titulo) return opcoes.titulo;
+    var dentro = regiao.querySelector('.ucam-card__title, .ucam-section-bar__titulo, h2, h3');
+    if (dentro) return dentro;
+    var tela = regiao.closest('.ucam-content, .ucam-main') || document;
+    return tela.querySelector('.ucam-viewbar__titulo');
+  }
+  window.ucamGiro = function () {
+    var s = document.createElementNS(NS, 'svg');
+    s.setAttribute('class', 'ic ucam-spinner ucam-espera');
+    s.setAttribute('aria-hidden', 'true');
+    var u = document.createElementNS(NS, 'use');
+    u.setAttribute('href', '#i-loaderCircle');
+    s.appendChild(u);
+    return s;
+  };
+
+  window.ucamEspera = function (regiao, trabalho, opcoes) {
+    opcoes = opcoes || {};
+    if (regiao._ucamEspera) return regiao._ucamEspera;
+    var gatilho = opcoes.gatilho || null;
+    regiao.setAttribute('aria-busy', 'true');
+    if (gatilho) { gatilho.setAttribute('aria-busy', 'true'); gatilho.setAttribute('aria-disabled', 'true'); }
+    var giro = null, desde = 0;
+    var relogio = setTimeout(function () {
+      var t = titulo(regiao, opcoes);
+      giro = window.ucamGiro();
+      if (t) t.after(giro); else if (gatilho) gatilho.prepend(giro);
+      desde = Date.now();
+    }, ATRASO);
+    function fim() {
+      clearTimeout(relogio);
+      var resta = giro ? Math.max(0, MINIMO - (Date.now() - desde)) : 0;
+      return new Promise(function (ok) {
+        setTimeout(function () {
+          if (giro) giro.remove();
+          regiao.removeAttribute('aria-busy');
+          if (gatilho) { gatilho.removeAttribute('aria-busy'); gatilho.removeAttribute('aria-disabled'); }
+          regiao._ucamEspera = null;
+          ok();
+        }, resta);
+      });
+    }
+    var p;
+    try { p = Promise.resolve(typeof trabalho === 'function' ? trabalho() : trabalho); }
+    catch (e) { p = Promise.reject(e); }
+    regiao._ucamEspera = p.then(
+      function (v) { return fim().then(function () { return v; }); },
+      function (e) { return fim().then(function () { throw e; }); }
+    );
+    return regiao._ucamEspera;
+  };
+})();
+`.trim();
+
 /* OS TRÊS ESTADOS DA LISTAGEM (leva 3 da equalização, item 4, 22/10/2026).
  * Das 86 telas, nenhuma mostrava carregando nem erro, e só o vazio de filtro
  * existia (escondido, data-filtra-vazio). Em vez de uma tela por estado, toda
@@ -10073,7 +10150,43 @@ export const semPularScript = `
  * Só a tela de referência: na aplicação quem decide o estado é o dado. */
 export const estadosDaListaScript = `
 (function () {
+  // ATUALIZAR (01/12/2026). O botão da barra trocava a lista em silêncio e só
+  // dizia "atualizada" no toast. Agora é o caso de região que já está na tela:
+  // as linhas ficam, a região entra em aria-busy e o giro aparece ao lado do
+  // título se a resposta demorar (window.ucamEspera). A espera de 900ms é a
+  // do fixture; no app é a requisição.
+  Array.prototype.forEach.call(document.querySelectorAll('.ucam-viewbar__acoes [data-toast]'), function (b) {
+    if (!/#i-refreshCw/.test(b.innerHTML) || !window.ucamEspera) return;
+    var texto = b.getAttribute('data-toast');
+    b.removeAttribute('data-toast');
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-disabled') === 'true') return;
+      var tela = b.closest('.ucam-content, .ucam-main') || document;
+      var regiao = tela.querySelector('.ucam-corpo') || tela;
+      window.ucamEspera(regiao, new Promise(function (ok) { setTimeout(ok, 900); }), { gatilho: b }).then(function () {
+        var agora = new Date();
+        var hora = agora.getHours() + ':' + String(agora.getMinutes()).padStart(2, '0');
+        var frase = texto.replace(/\\d{1,2}:\\d{2}/, hora);
+        if (window.ucamToast) window.ucamToast(frase, b.getAttribute('data-toast-tom'));
+        var viva = (b.closest('.ucam-shell') || document).querySelector('[data-anuncio]');
+        if (viva) { viva.textContent = ''; setTimeout(function () { viva.textContent = frase; }, 60); }
+      });
+    });
+  });
+
   var estado = new URLSearchParams(location.search).get('estado');
+  // ?estado=atualizando: o retrato do meio da espera, parado. Linhas antigas
+  // no lugar, aria-busy na tabela e o giro ao lado do título — nunca esqueleto.
+  if (estado === 'atualizando') {
+    Array.prototype.forEach.call(document.querySelectorAll('.ucam-table-wrap'), function (wrap) {
+      var tabela = wrap.querySelector('table.ucam-table');
+      if (!tabela || wrap.closest('[hidden], .ucam-table__detalhe')) return;
+      tabela.setAttribute('aria-busy', 'true');
+    });
+    var h1 = document.querySelector('.ucam-viewbar__titulo');
+    if (h1 && window.ucamGiro) h1.after(window.ucamGiro());
+    return;
+  }
   if (['carregando', 'vazio', 'erro'].indexOf(estado) < 0) return;
   var NS = 'http://www.w3.org/2000/svg';
 

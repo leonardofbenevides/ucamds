@@ -95,6 +95,10 @@
         "posicao": "Skeleton na região que carrega. Nunca overlay de tela cheia."
       },
       {
+        "componente": "Região já preenchida que se atualiza (filtro, página, ordenação, recarregar)",
+        "posicao": "Spinner pequeno ao lado do título da região; o conteúdo antigo fica no lugar, com aria-busy, até o novo chegar. Nunca esqueleto: a tela piscaria."
+      },
+      {
         "componente": "TextField",
         "posicao": "No fim do campo, dentro da borda. O campo continua editável: a busca do CEP não pode travar a digitação."
       },

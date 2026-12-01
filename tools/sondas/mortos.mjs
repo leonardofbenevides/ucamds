@@ -27,6 +27,10 @@ const SONDA = `(async () => {
       const e = todos[i];
       s += (e.hidden ? '1' : '0') + (e.getAttribute('aria-pressed') || '') + (e.getAttribute('aria-selected') || '') +
            (e.getAttribute('aria-expanded') || '') + (e.getAttribute('aria-checked') || '') + (e.getAttribute('aria-sort') || '') +
+           // aria-busy É resposta (01/12/2026): o Atualizar põe a região em
+           // espera NA HORA e só desenha o giro depois de 300ms — aos 110ms a
+           // única mudança é o busy, e sem ele aqui o botão contava como morto.
+           (e.getAttribute('aria-busy') || '') +
            (typeof e.className === 'string' ? e.className : '') +
            (e.type === 'checkbox' || e.type === 'radio' ? (e.checked ? 'C' : 'c') + (e.indeterminate ? 'M' : '') : '') +
            (typeof e.value === 'string' ? e.value : '') + (e.getAttribute('data-eco') || '') + (e.getAttribute('style') || '') + (e.open ? 'O' : '') + '|';

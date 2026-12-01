@@ -40,6 +40,7 @@ import {
   tabelaScript,
   roloScript,
   toastScript,
+  esperaScript,
   semPularScript,
   copiarScript,
   motivoScript,
@@ -396,6 +397,7 @@ ${sprite}
 </div>
 <script>${semPularScript}</script>
 <script>${toastScript}</script>
+<script>${esperaScript}</script>
 <script>${propagaConsultaScript}</script>
 <script>${listboxScript}</script>
 <script>${navScript}</script>

@@ -10049,6 +10049,18 @@ ${acima('duas-colunas')} {
 
 @keyframes ucam-girar { to { rotate: 1turn; } }
 
+/* A ESPERA DE UMA REGIÃO QUE JÁ ESTÁ NA TELA (01/12/2026): o giro que o
+ * window.ucamEspera põe ao lado do título enquanto filtro, página ou Atualizar
+ * trocam o conteúdo. Pequeno e cinza — o conteúdo antigo continua sendo o que
+ * se lê; o giro só diz que ele vai mudar. */
+.ucam-espera {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--ucam-color-text-secondary);
+  align-self: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ucam-spinner { animation: none; }
 }

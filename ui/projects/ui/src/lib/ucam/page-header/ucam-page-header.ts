@@ -4,6 +4,8 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, 
 import { UcamIcon } from '../icon/ucam-icon';
 import { UcamIconButton } from '../icon-button/ucam-icon-button';
 import { UcamBreadcrumb, type UcamCrumb } from '../breadcrumb/ucam-breadcrumb';
+import { UcamSpinner } from '../spinner/ucam-spinner';
+import { esperaVisivel } from '../espera/espera';
 
 /**
  * Contrato: spec/components/page-header.json
@@ -18,7 +20,7 @@ export type UcamPageHeaderVariante = 'pagina' | 'barra';
 @Component({
   selector: 'ucam-page-header',
   exportAs: 'ucamPageHeader',
-  imports: [NgTemplateOutlet, UcamIcon, UcamIconButton, UcamBreadcrumb],
+  imports: [NgTemplateOutlet, UcamIcon, UcamIconButton, UcamBreadcrumb, UcamSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { '[class]': 'hospedeiro()' },
@@ -78,6 +80,12 @@ export type UcamPageHeaderVariante = 'pagina' | 'barra';
             <span class="shrink-0 text-xs font-medium text-muted-foreground tabular-nums">{{ count() }}</span>
           }
         </h1>
+        <!-- O GIRO DA ATUALIZAÇÃO: o conteúdo da tela já está lá e vai ser
+             trocado (filtro, página, Atualizar). Decorativo — o aria-busy é
+             da região que atualiza. Contrato spinner.json, quando_usar. -->
+        @if (mostraGiro()) {
+          <ucam-spinner class="ucam-espera shrink-0 self-center text-muted-foreground" />
+        }
         @if (favorite() !== null) {
           <ucam-icon-button
             class="ucam-viewbar__favorito"
@@ -137,6 +145,9 @@ export type UcamPageHeaderVariante = 'pagina' | 'barra';
           @if (count() !== null) {
             <span class="text-sm text-muted-foreground tabular-nums">{{ count() }}</span>
           }
+          @if (mostraGiro()) {
+            <ucam-spinner class="ucam-espera shrink-0 self-center text-muted-foreground" />
+          }
           <!--
             A ESTRELA do registro: interruptor de ícone colado ao título, e
             não no bloco de ações — favoritar não é ação sobre a tela, é
@@ -179,6 +190,13 @@ export class UcamPageHeader {
   readonly breadcrumb = input<UcamCrumb[] | null>(null);
   readonly backLink = input<string | null>(null);
   readonly sticky = input(false, { transform: booleanAttribute });
+  /**
+   * O conteúdo da tela está sendo trocado (filtro, página, Atualizar). O giro
+   * aparece ao lado do título depois de 300ms e fica ao menos 500ms. NÃO é
+   * para a primeira carga — essa é esqueleto, no lugar do conteúdo.
+   */
+  readonly busy = input(false, { transform: booleanAttribute });
+  protected readonly mostraGiro = esperaVisivel(() => this.busy());
   /**
    * null esconde a estrela: o registro não é favoritável. Two-way —
    * [(favorite)]; quem persiste é quem chama.
