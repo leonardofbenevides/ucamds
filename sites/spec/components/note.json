@@ -1,0 +1,164 @@
+{
+  "$schema": "../../../spec/schema/component.schema.json",
+  "id": "note",
+  "name": "Note",
+  "selector": "ucam-site-note",
+  "status": "review",
+  "version": "0.1.0",
+  "since": "0.23.0",
+  "category": "conteudo",
+  "description": "A nota à margem: um rótulo, uma frase e, se houver, um link, atrás de um fio da marca. Acompanha o texto ao lado: a avaliação da CAPES junto da apresentação, a regra do envio junto dos grupos de trabalho.",
+  "quando_usar": [
+    "Ao lado de um texto ou de um acordeão, para o que a pessoa precisa saber enquanto lê: uma regra, uma pergunta, um número que tem fonte.",
+    "Na coluna estreita de .ucam-site-colunas."
+  ],
+  "evidencia": {
+    "origem": "saber-mais (Mestrado, Doutorado e Seminário), levantamento de 01/12/2026",
+    "ocorrencias": [
+      {
+        "tela": "saber-mais — Apresentação do curso",
+        "rotulo": "A avaliação da CAPES",
+        "problema": "citação à mão com fio de 1px e texto de corpo"
+      },
+      {
+        "tela": "saber-mais — Seminário, apresentação",
+        "rotulo": "A pergunta desta edição",
+        "problema": "a mesma citação com fio de 2px e texto de abertura: duas formas para o mesmo bloco"
+      },
+      {
+        "tela": "saber-mais — Seminário, grupos de trabalho",
+        "rotulo": "Na hora de enviar",
+        "problema": "a terceira cópia, agora com link"
+      }
+    ],
+    "conclusao": "Três cópias, duas aparências. Uma peça com o fio da citação da prosa, rótulo de seção e texto de abertura."
+  },
+  "anatomia": [
+    {
+      "parte": "root",
+      "obrigatorio": true,
+      "descricao": "<aside>: é conteúdo que acompanha o principal, não parte dele."
+    },
+    {
+      "parte": "rotulo",
+      "obrigatorio": false,
+      "descricao": "O assunto da nota, em poucas palavras.",
+      "classe": "ucam-site-note__rotulo"
+    },
+    {
+      "parte": "texto",
+      "obrigatorio": true,
+      "descricao": "A frase, em texto de abertura.",
+      "classe": "ucam-site-note__texto"
+    },
+    {
+      "parte": "link",
+      "obrigatorio": false,
+      "descricao": "Para onde ir dali, dito pelo destino.",
+      "classe": "ucam-site-note__link"
+    }
+  ],
+  "props": [
+    {
+      "nome": "eyebrow",
+      "tipo": "string | null",
+      "default": "null",
+      "descricao": "O rótulo acima."
+    },
+    {
+      "nome": "text",
+      "tipo": "string",
+      "obrigatorio": true,
+      "descricao": "A frase."
+    },
+    {
+      "nome": "href",
+      "tipo": "string | null",
+      "default": "null",
+      "descricao": "O destino do link. Sem ele, ou sem linkLabel, não há link."
+    },
+    {
+      "nome": "linkLabel",
+      "tipo": "string | null",
+      "default": "null",
+      "descricao": "O texto do link."
+    }
+  ],
+  "estados": [
+    "default"
+  ],
+  "limites": {
+    "regras": [
+      "Uma frase, duas no máximo.",
+      "Um link no máximo.",
+      "Uma nota por seção.",
+      "Sem caixa, sem fundo e sem ícone."
+    ],
+    "motivo": "A nota vale por estar ao lado do que se lê. Com caixa ou com três frases ela vira uma segunda coluna de texto, e a pessoa não sabe qual ler."
+  },
+  "acessibilidade": {
+    "requisitos": [
+      "<aside> sem nome: a nota está dentro da seção e é lida em ordem.",
+      "Rótulo, texto e link a 4,5:1, medidos no build.",
+      "O link diz o destino, sem \"saiba mais\"."
+    ],
+    "criterios_wcag": [
+      "1.3.1",
+      "1.4.3",
+      "2.4.4"
+    ]
+  },
+  "conteudo": {
+    "rotulo": {
+      "bom": [
+        "A avaliação da CAPES",
+        "Na hora de enviar"
+      ],
+      "ruim": [
+        "Importante!",
+        "Atenção"
+      ]
+    },
+    "regras": [
+      "O rótulo diz o assunto, não o tom.",
+      "A frase se sustenta sozinha: quem pula o texto ao lado ainda entende."
+    ]
+  },
+  "exemplos": [
+    {
+      "titulo": "Nota com link",
+      "codigo": "<aside class=\"ucam-site-note\">\n  <p class=\"ucam-site-note__rotulo\">Na hora de enviar</p>\n  <p class=\"ucam-site-note__texto\">Cada artigo é avaliado dentro de um grupo. Diga qual no e-mail da submissão.</p>\n  <a class=\"ucam-site-note__link\" href=\"/seminario#submissao\">Como enviar um artigo</a>\n</aside>"
+    }
+  ],
+  "boas_praticas": [
+    {
+      "faca": "Ao lado do texto, na coluna estreita.",
+      "evite": "Sozinha no meio da página.",
+      "porque": "Sem o texto ao lado, a nota é só um parágrafo com fio."
+    },
+    {
+      "faca": "Rótulo com o assunto.",
+      "evite": "\"Importante\" ou \"Atenção\".",
+      "porque": "Se tudo é importante, o rótulo não ajuda a decidir se vale ler."
+    }
+  ],
+  "vs": [
+    {
+      "componente": "testimonial",
+      "diferenca": "O depoimento é a fala de uma pessoa, com nome e papel, numa caixa. A nota é a voz da página, sem autor e sem caixa.",
+      "escolha": "Quem falou importa: testimonial. É um dado ou uma regra ao lado do texto: note."
+    }
+  ],
+  "implementacao": {
+    "trilho_a": {
+      "contrato": "Um aside com rótulo, frase e link opcional, atrás do fio da marca.",
+      "raiz": ".ucam-site-note",
+      "variaveis": [
+        "--ucam-site-color-surface-brand",
+        "--ucam-site-typography-lede-font-size",
+        "--ucam-site-typography-eyebrow-font-size"
+      ]
+    },
+    "trilho_b": "sites/ui/projects/site-ui/src/lib/note/note.ts — aside[ucamSiteNote]. Entradas: eyebrow, text, href, linkLabel."
+  }
+}

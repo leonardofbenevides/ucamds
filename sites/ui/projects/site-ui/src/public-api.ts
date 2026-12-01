@@ -40,6 +40,9 @@ import { UcamSiteFilter } from './lib/filter/filter';
 import { UcamSiteCheckGroup, UcamSiteCheck, UcamSiteCheckBox } from './lib/checkbox/checkbox';
 import { UcamSiteCookieBanner } from './lib/cookie-banner/cookie-banner';
 import { UcamSiteCarousel, UcamSiteCarouselItem, UcamSiteCarouselTitulo } from './lib/carousel/carousel';
+import { UcamSiteNote } from './lib/note/note';
+import { UcamSitePeople } from './lib/people/people';
+import { UcamSiteEmptyState } from './lib/empty-state/empty-state';
 
 export * from './lib/nucleo/provedor';
 export * from './lib/icon/icon';
@@ -76,6 +79,9 @@ export * from './lib/filter/filter';
 export * from './lib/checkbox/checkbox';
 export * from './lib/cookie-banner/cookie-banner';
 export * from './lib/carousel/carousel';
+export * from './lib/note/note';
+export * from './lib/people/people';
+export * from './lib/empty-state/empty-state';
 
 /** Todas as peças, para importar de uma vez: `imports: [UCAM_SITE]`. */
 export const UCAM_SITE = [
@@ -132,4 +138,7 @@ export const UCAM_SITE = [
   UcamSiteCarousel,
   UcamSiteCarouselItem,
   UcamSiteCarouselTitulo,
+  UcamSiteNote,
+  UcamSitePeople,
+  UcamSiteEmptyState,
 ] as const;

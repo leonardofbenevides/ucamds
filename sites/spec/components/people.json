@@ -1,0 +1,177 @@
+{
+  "$schema": "../../../spec/schema/component.schema.json",
+  "id": "people",
+  "name": "People",
+  "selector": "ucam-site-people",
+  "status": "review",
+  "version": "0.1.0",
+  "since": "0.23.0",
+  "category": "conteudo",
+  "description": "Uma lista de pessoas: o corpo docente, os comitês de um evento. O nome, as linhas que dizem quem é e, se houver, o papel e um link. Itens separados por fio, numa grade que se reparte sozinha.",
+  "quando_usar": [
+    "Para quem faz parte de um programa, de um evento, de um setor: docentes, comitês, coordenação.",
+    "Na forma compacta, para listas longas só de nome e instituição."
+  ],
+  "evidencia": {
+    "origem": "saber-mais (Mestrado, Doutorado e Seminário), levantamento de 01/12/2026",
+    "ocorrencias": [
+      {
+        "tela": "saber-mais — Docentes",
+        "rotulo": "Corpo docente",
+        "problema": "lista à mão com ucam-avatar e ucam-badge da APLICAÇÃO"
+      },
+      {
+        "tela": "saber-mais — Seminário, organização",
+        "rotulo": "Comitê científico",
+        "problema": "outra lista à mão, só nome e instituição, com outra régua de espaço"
+      }
+    ],
+    "conclusao": "A mesma coisa (pessoa, quem é, de onde) em duas listas escritas à mão, uma delas com peças da aplicação. Uma peça com a forma completa e a compacta."
+  },
+  "anatomia": [
+    {
+      "parte": "root",
+      "obrigatorio": true,
+      "descricao": "<ul>, uma grade."
+    },
+    {
+      "parte": "item",
+      "obrigatorio": true,
+      "descricao": "<li> com fio no alto.",
+      "classe": "ucam-site-people__item"
+    },
+    {
+      "parte": "avatar",
+      "obrigatorio": false,
+      "descricao": "ucam-site-avatar grande, decorativo. Não aparece na forma compacta."
+    },
+    {
+      "parte": "dados",
+      "obrigatorio": true,
+      "descricao": "O bloco de texto.",
+      "classe": "ucam-site-people__dados"
+    },
+    {
+      "parte": "nome",
+      "obrigatorio": true,
+      "descricao": "O nome completo.",
+      "classe": "ucam-site-people__nome"
+    },
+    {
+      "parte": "linha",
+      "obrigatorio": false,
+      "descricao": "Titulação, instituição: uma por linha.",
+      "classe": "ucam-site-people__linha"
+    },
+    {
+      "parte": "rodape",
+      "obrigatorio": false,
+      "descricao": "O papel (ucam-site-tag) e o link.",
+      "classe": "ucam-site-people__rodape"
+    },
+    {
+      "parte": "link",
+      "obrigatorio": false,
+      "descricao": "Um link sobre a pessoa, com o nome dela para o leitor de tela.",
+      "classe": "ucam-site-people__link"
+    }
+  ],
+  "props": [
+    {
+      "nome": "items",
+      "tipo": "{ name: string; lines?: string[]; role?: string; href?: string; linkLabel?: string; image?: string }[]",
+      "obrigatorio": true,
+      "descricao": "As pessoas, na ordem em que aparecem."
+    },
+    {
+      "nome": "compact",
+      "tipo": "boolean",
+      "default": "false",
+      "descricao": "Sem avatar e com a linha apertada.",
+      "valores": {
+        "true": {
+          "uso": "Comitês e listas longas só de nome e instituição.",
+          "classe": ".ucam-site-people--compacta"
+        }
+      }
+    }
+  ],
+  "estados": [
+    "default"
+  ],
+  "limites": {
+    "regras": [
+      "Até duas linhas por pessoa.",
+      "Um papel e um link por pessoa.",
+      "Nome completo, sem abreviar.",
+      "Quem coordena vai primeiro, com o papel na tag: não há item de destaque."
+    ],
+    "motivo": "A lista é para achar uma pessoa e saber de onde ela é. Currículo inteiro no item faz da lista uma parede."
+  },
+  "acessibilidade": {
+    "requisitos": [
+      "Lista de verdade: o leitor de tela anuncia quantas pessoas são.",
+      "O avatar é decorativo: o nome está escrito ao lado.",
+      "O link leva o nome da pessoa (texto só para leitor de tela): doze \"Currículo Lattes\" iguais não dizem de quem é cada um.",
+      "Link para fora do site avisa que abre em nova aba."
+    ],
+    "criterios_wcag": [
+      "1.3.1",
+      "1.4.3",
+      "2.4.4",
+      "3.2.5"
+    ]
+  },
+  "conteudo": {
+    "linha": {
+      "bom": [
+        "Doutora em Planejamento Regional",
+        "Universidade Candido Mendes"
+      ],
+      "ruim": [
+        "Dra.",
+        "UCAM - Campos dos Goytacazes - RJ - Brasil"
+      ]
+    },
+    "regras": [
+      "Uma informação por linha.",
+      "O texto do link diz o que é (Currículo Lattes), não \"ver mais\"."
+    ]
+  },
+  "composicao": {
+    "usa": [
+      "ucam-site-avatar",
+      "ucam-site-tag"
+    ]
+  },
+  "exemplos": [
+    {
+      "titulo": "Docentes",
+      "codigo": "<ul class=\"ucam-site-people\">\n  <li class=\"ucam-site-people__item\">\n    <span class=\"ucam-site-avatar ucam-site-avatar--lg\" aria-hidden=\"true\">MS</span>\n    <div class=\"ucam-site-people__dados\">\n      <p class=\"ucam-site-people__nome\">Maria da Silva</p>\n      <p class=\"ucam-site-people__linha\">Doutora em Planejamento Regional</p>\n      <p class=\"ucam-site-people__rodape\"><span class=\"ucam-site-tag\">Coordenadora</span><a class=\"ucam-site-people__link\" href=\"http://lattes.cnpq.br/0000000000000000\" target=\"_blank\" rel=\"noopener noreferrer\">Currículo Lattes<span class=\"ucam-site-sr-only\"> de Maria da Silva (abre em nova aba)</span></a></p>\n    </div>\n  </li>\n</ul>"
+    }
+  ],
+  "boas_praticas": [
+    {
+      "faca": "Forma compacta para comitês com mais de dez nomes.",
+      "evite": "Avatar de iniciais em quarenta pessoas.",
+      "porque": "Quarenta círculos iguais não ajudam a achar ninguém; o nome ajuda."
+    },
+    {
+      "faca": "Quem coordena primeiro, com o papel na tag.",
+      "evite": "Um cartão grande à parte para a coordenação.",
+      "porque": "A ordem e a tag já dizem quem coordena, e a lista segue uma só."
+    }
+  ],
+  "implementacao": {
+    "trilho_a": {
+      "contrato": "Uma ul em grade, um li por pessoa com fio no alto: avatar opcional, nome, linhas, papel e link.",
+      "raiz": ".ucam-site-people",
+      "variaveis": [
+        "--ucam-site-color-border-subtle",
+        "--ucam-site-space-gutter-sm",
+        "--ucam-site-typography-caption-font-size"
+      ]
+    },
+    "trilho_b": "sites/ui/projects/site-ui/src/lib/people/people.ts — ul[ucamSitePeople]. Entradas: items, compact."
+  }
+}

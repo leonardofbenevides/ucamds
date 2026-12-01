@@ -31,6 +31,11 @@
       {
         "tela": "saber-mais — /mestrado, o painel da Turma 2026.2 (14/10/2026)",
         "problema": "o único painel tinto da página, com cor e borda escritas à mão"
+      },
+      {
+        "tela": "saber-mais — vitrine de publicações e anais",
+        "rotulo": "capa com a data",
+        "problema": "cartão à mão com uma capa de data no lugar da foto (01/12/2026)"
       }
     ],
     "conclusao": "O link é o do título, esticado sobre o cartão. O nome do link é o título, e não há link dentro de link."
@@ -46,6 +51,24 @@
       "obrigatorio": false,
       "descricao": "<img> no alto, em 16 por 9.",
       "classe": "ucam-site-card__media"
+    },
+    {
+      "parte": "data",
+      "obrigatorio": false,
+      "descricao": "<time datetime> no lugar da foto, quando há date e não há image.",
+      "classe": "ucam-site-card__data"
+    },
+    {
+      "parte": "dia",
+      "obrigatorio": false,
+      "descricao": "O dia, em display.",
+      "classe": "ucam-site-card__dia"
+    },
+    {
+      "parte": "mes",
+      "obrigatorio": false,
+      "descricao": "O mês abreviado e o ano.",
+      "classe": "ucam-site-card__mes"
     },
     {
       "parte": "body",
@@ -122,6 +145,12 @@
       "tipo": "string | null",
       "default": "null",
       "descricao": "O endereço da foto, sempre decorativa."
+    },
+    {
+      "nome": "date",
+      "tipo": "string | null",
+      "default": "null",
+      "descricao": "A data do item (AAAA-MM-DD), desenhada no lugar da foto quando não há foto: o dia em display, o mês e o ano embaixo. Para eventos e edições datadas. Com image, a foto vence."
     },
     {
       "nome": "text",
@@ -248,6 +277,6 @@
         "--ucam-site-space-inset-card"
       ]
     },
-    "trilho_b": "sites/ui/projects/site-ui/src/lib/card/card.ts — article[ucamSiteCard], [ucamSiteCardMeta]. Entradas: heading, href, image, text, interactive, featured, level."
+    "trilho_b": "sites/ui/projects/site-ui/src/lib/card/card.ts — article[ucamSiteCard], [ucamSiteCardMeta]. Entradas: heading, href, image, date, text, interactive, featured, level."
   }
 }

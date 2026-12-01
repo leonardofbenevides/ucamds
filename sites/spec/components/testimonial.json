@@ -177,5 +177,12 @@
       ]
     },
     "trilho_b": "sites/ui/projects/site-ui/src/lib/testimonial/testimonial.ts — figure[ucamSiteTestimonial]. Entradas: quote, author, authorRole, initials, inverse."
-  }
+  },
+  "vs": [
+    {
+      "componente": "note",
+      "diferenca": "A nota é a voz da página, sem autor e sem caixa; o depoimento é a fala de uma pessoa, com nome e papel.",
+      "escolha": "Quem falou importa: testimonial. É um dado ou uma regra ao lado do texto: note."
+    }
+  ]
 }

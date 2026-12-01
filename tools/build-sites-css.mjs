@@ -197,6 +197,28 @@ export function construirCss({ raiz = ROOT } = {}) {
   gap: ${V('space-inline-md')};
 }
 
+/* ------------------------------------------------------------- colunas --- */
+/* Duas colunas de leitura, 7 para 5: o texto e o que acompanha (a nota à
+ * margem, a foto, o contato). Seis seções do saber-mais tinham a mesma grade
+ * escrita à mão, cada uma com a sua quebra (01/12/2026). Sem media query: a
+ * coluna cai para baixo quando a peça não cabe na sua largura mínima, o que
+ * vale igual numa página inteira e numa aba estreita. Mais de dois filhos
+ * repartem a linha em partes iguais. */
+.ucam-site-colunas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: ${V('space-block')} ${V('space-gutter')};
+}
+.ucam-site-colunas > * {
+  flex: 7 1 min(100%, 24rem);
+  min-inline-size: 0;
+  margin-block: 0;
+}
+.ucam-site-colunas > :last-child:nth-child(2) {
+  flex: 5 1 min(100%, 16rem);
+}
+
 /* -------------------------------------------------------------- button --- */
 /* Contrato: sites/spec/components/button.json. Uma classe, variante e
  * tamanho por modificador; <a> e <button> sem diferença. */
@@ -2266,6 +2288,33 @@ ${acima('grade-completa')} {
 .ucam-site-card--destaque .ucam-site-tag--brand {
   background: ${V('color-surface-default')};
 }
+/* A capa de data: o lugar da foto quando o item não tem foto e é datado (um
+ * evento, uma edição de boletim). O dia em display, o mês e o ano embaixo. É
+ * um <time>, lido inteiro: "14 out 2026". A cor fica no cinza; o cartão é
+ * conteúdo, não ação. */
+.ucam-site-card__data {
+  display: grid;
+  align-content: end;
+  gap: ${V('space-inline-xs')};
+  aspect-ratio: 16 / 9;
+  padding: ${V('space-inset-card')};
+  border-block-end: 1px solid ${V('color-border-subtle')};
+  background: ${V('color-surface-subtle')};
+}
+.ucam-site-card__dia {
+  color: ${V('color-text-primary')};
+  font-family: ${V('typography-display-section-font-family')};
+  font-size: ${V('typography-display-section-font-size')};
+  font-weight: ${V('typography-display-section-font-weight')};
+  line-height: 1;
+  letter-spacing: ${V('typography-display-section-letter-spacing')};
+  font-variant-numeric: tabular-nums;
+}
+.ucam-site-card__mes {
+  color: ${V('color-text-secondary')};
+  font-size: ${V('typography-caption-font-size')};
+  line-height: ${V('typography-caption-line-height')};
+}
 
 /* ------------------------------------------------------------ doc-card --- */
 /* Contrato: sites/spec/components/doc-card.json. A lista de documentos de um
@@ -2384,6 +2433,139 @@ ${acima('grade-completa')} {
 .ucam-site-step-card__link .ic {
   inline-size: ${V('size-icon-sm')};
   block-size: ${V('size-icon-sm')};
+}
+
+/* ---------------------------------------------------------------- note --- */
+/* Contrato: sites/spec/components/note.json. A nota à margem: um rótulo, uma
+ * frase e, se houver, um link, atrás do mesmo fio da citação da prosa. Sem
+ * caixa e sem fundo: acompanha o texto ao lado, não compete com ele. */
+.ucam-site-note {
+  display: grid;
+  gap: ${V('space-stack-xs')};
+  align-content: start;
+  max-inline-size: ${V('container-prosa')};
+  margin: 0;
+  padding-inline-start: ${V('space-stack-sm')};
+  border-inline-start: ${V('space-inline-xs')} solid ${V('color-surface-brand')};
+}
+.ucam-site-note__rotulo {
+  margin: 0;
+  color: ${V('color-action-primary-default')};
+  font-size: ${V('typography-eyebrow-font-size')};
+  font-weight: ${V('typography-eyebrow-font-weight')};
+  line-height: ${V('typography-eyebrow-line-height')};
+  letter-spacing: ${V('typography-eyebrow-letter-spacing')};
+  text-transform: uppercase;
+}
+.ucam-site-note__texto {
+  margin: 0;
+  color: ${V('color-text-primary')};
+  font-size: ${V('typography-lede-font-size')};
+  line-height: ${V('typography-lede-line-height')};
+  text-wrap: pretty;
+}
+.ucam-site-note__link {
+  justify-self: start;
+  color: ${V('color-text-link')};
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.ucam-site-note__link:hover {
+  color: ${V('color-text-link-hover')};
+}
+
+/* -------------------------------------------------------------- people --- */
+/* Contrato: sites/spec/components/people.json. Uma lista de pessoas: o corpo
+ * docente, os comitês de um evento. Nome, as linhas que dizem quem é e, se
+ * houver, o papel e um link (o Lattes). Itens separados por fio, numa grade
+ * que se reparte sozinha. A forma compacta tira o avatar e aperta a linha. */
+.ucam-site-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0 ${V('space-gutter-sm')};
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ucam-site-people__item {
+  display: flex;
+  align-items: flex-start;
+  gap: ${V('space-stack-sm')};
+  min-inline-size: 0;
+  padding-block: ${V('space-stack-sm')};
+  border-block-start: 1px solid ${V('color-border-subtle')};
+}
+.ucam-site-people__dados {
+  display: grid;
+  gap: ${V('space-inline-xs')};
+  min-inline-size: 0;
+}
+.ucam-site-people__nome {
+  margin: 0;
+  color: ${V('color-text-primary')};
+  font-weight: ${V('typography-action-font-weight')};
+  overflow-wrap: break-word;
+}
+.ucam-site-people__linha {
+  margin: 0;
+  color: ${V('color-text-secondary')};
+  font-size: ${V('typography-caption-font-size')};
+  line-height: ${V('typography-caption-line-height')};
+}
+.ucam-site-people__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ${V('space-inline-sm')} ${V('space-inline-md')};
+  margin: ${V('space-inline-xs')} 0 0;
+}
+.ucam-site-people__link {
+  color: ${V('color-text-link')};
+  font-size: ${V('typography-caption-font-size')};
+  line-height: ${V('typography-caption-line-height')};
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.ucam-site-people__link:hover {
+  color: ${V('color-text-link-hover')};
+}
+.ucam-site-people--compacta {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+.ucam-site-people--compacta .ucam-site-people__item {
+  padding-block: ${V('space-stack-xs')};
+}
+.ucam-site-people--compacta .ucam-site-people__dados {
+  gap: 0;
+}
+
+/* --------------------------------------------------------- empty-state --- */
+/* Contrato: sites/spec/components/empty-state.json. O lugar de uma seção que
+ * ainda não tem conteúdo: diz o que falta e, se houver, para onde ir. O
+ * contorno tracejado diz "espaço reservado" sem pintar fundo. */
+.ucam-site-empty-state {
+  display: grid;
+  gap: ${V('space-stack-xs')};
+  justify-items: start;
+  margin: 0;
+  padding: ${V('space-inset-card')};
+  border: 1px dashed ${V('color-border-strong')};
+  border-radius: ${V('radius-card')};
+}
+.ucam-site-empty-state__titulo {
+  margin: 0;
+  color: ${V('color-text-primary')};
+  font-size: ${V('typography-title-font-size')};
+  font-weight: ${V('typography-title-font-weight')};
+  line-height: ${V('typography-title-line-height')};
+}
+.ucam-site-empty-state__texto {
+  margin: 0;
+  max-inline-size: ${V('container-prosa')};
+  color: ${V('color-text-secondary')};
+}
+.ucam-site-empty-state > .ucam-site-fileira {
+  margin-block-start: ${V('space-inline-sm')};
 }
 
 /* --------------------------------------------------------- testimonial --- */

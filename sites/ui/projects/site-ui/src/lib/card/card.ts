@@ -2,6 +2,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Directive, ViewEncapsulation, booleanAttribute, computed, input } from '@angular/core';
 import { classesDe } from '../nucleo/classes';
 
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
 /**
  * Cartão de conteúdo. Contrato: sites/spec/components/card.json.
  *
@@ -27,7 +29,7 @@ import { classesDe } from '../nucleo/classes';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { '[class]': 'classes()' },
-  template: `@if (foto(); as src) {<img class="ucam-site-card__media" [attr.src]="src" alt="">}<div class="ucam-site-card__body"><ng-content select="[ucamSiteCardMeta],.ucam-site-card__meta" />@switch (level()) {@case (2) {<h2 class="ucam-site-card__title"><ng-container *ngTemplateOutlet="titulo" /></h2>} @case (4) {<h4 class="ucam-site-card__title"><ng-container *ngTemplateOutlet="titulo" /></h4>} @default {<h3 class="ucam-site-card__title"><ng-container *ngTemplateOutlet="titulo" /></h3>}}@if (texto(); as t) {<p class="ucam-site-card__text">{{ t }}</p>}<ng-content /></div><ng-template #titulo>@if (destino(); as d) {<a class="ucam-site-card__link" [attr.href]="d">{{ heading() }}</a>} @else {<ng-container>{{ heading() }}</ng-container>}</ng-template>`,
+  template: `@if (foto(); as src) {<img class="ucam-site-card__media" [attr.src]="src" alt="">} @else if (data(); as d) {<time class="ucam-site-card__data" [attr.datetime]="d.iso"><span class="ucam-site-card__dia">{{ d.dia }}</span><span class="ucam-site-card__mes"> {{ d.mes }}</span></time>}<div class="ucam-site-card__body"><ng-content select="[ucamSiteCardMeta],.ucam-site-card__meta" />@switch (level()) {@case (2) {<h2 class="ucam-site-card__title"><ng-container *ngTemplateOutlet="titulo" /></h2>} @case (4) {<h4 class="ucam-site-card__title"><ng-container *ngTemplateOutlet="titulo" /></h4>} @default {<h3 class="ucam-site-card__title"><ng-container *ngTemplateOutlet="titulo" /></h3>}}@if (texto(); as t) {<p class="ucam-site-card__text">{{ t }}</p>}<ng-content /></div><ng-template #titulo>@if (destino(); as d) {<a class="ucam-site-card__link" [attr.href]="d">{{ heading() }}</a>} @else {<ng-container>{{ heading() }}</ng-container>}</ng-template>`,
 })
 export class UcamSiteCard {
   readonly heading = input.required<string>();
@@ -36,6 +38,8 @@ export class UcamSiteCard {
   /** O endereço da foto, sempre decorativa: o que importa está no título. */
   readonly image = input<string | null | undefined>(null);
   readonly text = input<string | null | undefined>(null);
+  /** A data do item (AAAA-MM-DD), desenhada no lugar da foto quando não há foto: um evento, uma edição. */
+  readonly date = input<string | null | undefined>(null);
   readonly interactive = input(false, { transform: booleanAttribute });
   /** O cartão de destaque. Só sem `href`. */
   readonly featured = input(false, { transform: booleanAttribute });
@@ -45,6 +49,12 @@ export class UcamSiteCard {
   /** Só há link com destino E título: link sem texto, esticado sobre o cartão, não tem nome. */
   protected readonly destino = computed(() => (this.heading()?.trim() ? this.href()?.trim() || null : null));
   protected readonly foto = computed(() => this.image()?.trim() || null);
+  /** O mês por extenso abreviado, fixo: Intl muda entre servidor e navegador e o cliente redesenharia ao hidratar. */
+  protected readonly data = computed(() => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(this.date()?.trim() ?? '');
+    const mes = m ? MESES[Number(m[2]) - 1] : undefined;
+    return m && mes && Number(m[3]) >= 1 && Number(m[3]) <= 31 ? { iso: m[0], dia: String(Number(m[3])), mes: mes + ' ' + m[1] } : null;
+  });
   protected readonly texto = computed(() => this.text()?.trim() || null);
   protected readonly classes = computed(() => classesDe('ucam-site-card', this.interactive() && !!this.destino() && 'interativo', this.featured() && !this.destino() && 'destaque'));
 }

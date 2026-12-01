@@ -36,7 +36,7 @@ const PECAS = {
   prose: ['.ucam-site-prose'],
 };
 
-test('a folha passa nos portões com as trinta e três peças', () => {
+test('a folha passa nos portões com as trinta e seis peças', () => {
   assert.deepEqual(falhas, []);
 });
 
@@ -104,16 +104,16 @@ test('a prosa estiliza títulos, parágrafos, listas, links, citação e imagem,
   assert.match(regrasDe('.ucam-site-prose')[0], /max-inline-size: var\(--ucam-site-container-prosa\)/);
 });
 
-test('a spec real tem trinta e três contratos válidos', () => {
+test('a spec real tem trinta e seis contratos válidos', () => {
   const r = validar({ raiz: ROOT, css: readFileSync(join(ROOT, 'dist/sites/css/ucam-site.css'), 'utf8') });
   assert.deepEqual(r.erros, [], r.erros.map((e) => `${e.arquivo}: ${e.msg}`).join('\n'));
-  assert.equal(r.total, 33);
+  assert.equal(r.total, 36);
   assert.deepEqual(r.avisos, [], JSON.stringify(r.avisos));
 });
 
-test('o índice traz as trinta e três peças', () => {
+test('o índice traz as trinta e seis peças', () => {
   const { data } = construirIndice({ raiz: ROOT });
-  assert.equal(data.meta.componentes, 33);
+  assert.equal(data.meta.componentes, 36);
   for (const id of Object.keys(PECAS)) assert.ok(data.componentes.some((c) => c.id === id && c.demo?.principal?.preview), `falta ${id} com demo`);
 });
 

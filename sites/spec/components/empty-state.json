@@ -1,0 +1,137 @@
+{
+  "$schema": "../../../spec/schema/component.schema.json",
+  "id": "empty-state",
+  "name": "EmptyState",
+  "selector": "ucam-site-empty-state",
+  "status": "review",
+  "version": "0.1.0",
+  "since": "0.23.0",
+  "category": "feedback",
+  "description": "O lugar de uma seção que ainda não tem conteúdo: diz o que falta e, se houver, para onde ir. Contorno tracejado, sem fundo.",
+  "quando_usar": [
+    "Seção que existe na página e ainda não foi publicada: a lista de docentes, as produções do ano.",
+    "Busca ou filtro que não achou nada."
+  ],
+  "evidencia": {
+    "origem": "saber-mais (Mestrado, Doutorado e Acervo), levantamento de 01/12/2026",
+    "ocorrencias": [
+      {
+        "tela": "saber-mais — seção pendente",
+        "rotulo": "Conteúdo ainda não publicado",
+        "problema": "usa o ucam-empty-state da APLICAÇÃO dentro de um site: outra fonte, outro raio, outro cinza"
+      },
+      {
+        "tela": "saber-mais — Docentes",
+        "rotulo": "Nenhum docente publicado",
+        "problema": "a mesma peça da aplicação"
+      }
+    ],
+    "conclusao": "Os sites não tinham estado vazio, e a página emprestou o da aplicação. A peça dos sites diz o mesmo com os tokens dos sites."
+  },
+  "anatomia": [
+    {
+      "parte": "root",
+      "obrigatorio": true,
+      "descricao": "<div> com contorno tracejado."
+    },
+    {
+      "parte": "titulo",
+      "obrigatorio": true,
+      "descricao": "O que não há.",
+      "classe": "ucam-site-empty-state__titulo"
+    },
+    {
+      "parte": "texto",
+      "obrigatorio": false,
+      "descricao": "O que falta ou quando vem.",
+      "classe": "ucam-site-empty-state__texto"
+    },
+    {
+      "parte": "acoes",
+      "obrigatorio": false,
+      "descricao": "Uma .ucam-site-fileira com uma ação, no fim."
+    }
+  ],
+  "props": [
+    {
+      "nome": "heading",
+      "tipo": "string",
+      "obrigatorio": true,
+      "descricao": "O que não há."
+    },
+    {
+      "nome": "text",
+      "tipo": "string | null",
+      "default": "null",
+      "descricao": "O que falta ou quando vem."
+    }
+  ],
+  "estados": [
+    "default"
+  ],
+  "limites": {
+    "regras": [
+      "Uma ação no máximo, e só se ela resolve a falta.",
+      "Sem ilustração.",
+      "Não para erro de carregamento: isso é um aviso, com o que fazer."
+    ],
+    "motivo": "O estado vazio de um site é raro e passageiro. Ilustração e três botões fazem dele a coisa mais vistosa da página."
+  },
+  "acessibilidade": {
+    "requisitos": [
+      "O título é texto, não cabeçalho: a seção que o hospeda já tem o dela.",
+      "Título e texto a 4,5:1, medidos no build.",
+      "O contorno é decorativo: o título diz que está vazio."
+    ],
+    "criterios_wcag": [
+      "1.3.1",
+      "1.4.3"
+    ]
+  },
+  "conteudo": {
+    "titulo": {
+      "bom": [
+        "Nenhum docente publicado",
+        "Nenhuma produção com esse termo"
+      ],
+      "ruim": [
+        "Ops!",
+        "Nada por aqui :("
+      ]
+    },
+    "regras": [
+      "O título diz o que não há, com o nome da coisa.",
+      "O texto diz o que falta ou quando vem, se se sabe."
+    ]
+  },
+  "exemplos": [
+    {
+      "titulo": "Seção ainda não publicada",
+      "codigo": "<div class=\"ucam-site-empty-state\">\n  <p class=\"ucam-site-empty-state__titulo\">Conteúdo ainda não publicado</p>\n  <p class=\"ucam-site-empty-state__texto\">Falta: a lista de docentes do quadriênio.</p>\n</div>"
+    }
+  ],
+  "boas_praticas": [
+    {
+      "faca": "Dizer o nome da coisa que falta.",
+      "evite": "\"Ops!\" ou \"Nada por aqui\".",
+      "porque": "A pessoa precisa saber se é a página que está vazia ou a busca que errou."
+    },
+    {
+      "faca": "Uma ação que resolve, quando há.",
+      "evite": "Botão para a home.",
+      "porque": "A home não resolve a falta; o menu já leva para lá."
+    }
+  ],
+  "implementacao": {
+    "trilho_a": {
+      "contrato": "Um bloco com contorno tracejado: título, texto opcional e uma fileira de ação opcional.",
+      "raiz": ".ucam-site-empty-state",
+      "variaveis": [
+        "--ucam-site-color-border-strong",
+        "--ucam-site-radius-card",
+        "--ucam-site-space-inset-card"
+      ]
+    },
+    "trilho_b": "sites/ui/projects/site-ui/src/lib/empty-state/empty-state.ts — div[ucamSiteEmptyState]. Entradas: heading, text."
+  }
+}

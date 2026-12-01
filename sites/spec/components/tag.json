@@ -188,7 +188,8 @@
   },
   "composicao": {
     "usada_por": [
-      "ucam-site-course-card"
+      "ucam-site-course-card",
+      "ucam-site-people"
     ]
   }
 }

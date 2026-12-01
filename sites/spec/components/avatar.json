@@ -192,7 +192,8 @@
   },
   "composicao": {
     "usada_por": [
-      "ucam-site-testimonial"
+      "ucam-site-testimonial",
+      "ucam-site-people"
     ]
   }
 }
