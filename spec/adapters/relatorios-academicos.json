@@ -8,7 +8,7 @@
   "description": "Reveste o Relatórios Acadêmicos (Spring Boot + Thymeleaf, main.css de 3.077 linhas com tema claro e escuro) com os tokens semânticos do DS sem editar nenhum dos 74 templates. O mecanismo é o mesmo do adaptador PrimeFaces, com uma diferença: aqui o alvo já é dirigido por variáveis CSS (--cor-*), então a primeira regra redeclara essas variáveis a partir dos tokens e re-tinge as ~1.200 regras que as leem de uma vez. As demais regras corrigem por seletor o que a variável não alcança: caixa alta, sombra e degradê, anel de foco, fonte. Carregar DEPOIS do main.css. Decisão em ADR-025.",
   "alvo": {
     "framework": "Thymeleaf + CSS próprio (main.css)",
-    "versao": "redesign de 2026-09-03, revisão de 2026-09-06",
+    "versao": "main.css de 30/11/2026 (4.806 linhas; redesign de 2026-09-03, escuro de 2026-09-06, portal de 2026-10-04, celular de 2026-10-16)",
     "tema": "bordô #a91733, claro e escuro por data-theme",
     "plataforma": "Spring Boot, páginas renderizadas no servidor",
     "carregar_apos": "/css/main.css (e junto com dist/css/ucam-fonts.css, que traz a Geist)"
@@ -39,7 +39,7 @@
   "regras": [
     {
       "seletor": ":root, :root[data-theme=\"dark\"]",
-      "nota": "A PALETA INTEIRA, em 29 variáveis. Sombra segue a ADR-019: em repouso, elevation-raised (nenhuma); só o flutuante (sugestões do autocomplete, painel mobile) leva elevation-overlay. Tema escuro vem de graça: cada token já muda por data-theme e por prefers-color-scheme. Nomes que enganam no original ficam corrigidos pelo papel: --cor-primaria-clara é o hover (e é mais escura), --cor-primaria-escura é ênfase de texto (e fica clara no escuro). --cor-texto-fraco sobe para o mesmo degrau do secundário: 3,07:1 em legenda de 12px não passa, e a ADR-024 já fixou um degrau só abaixo do primário.",
+      "nota": "A PALETA INTEIRA, em 31 variáveis (--faixa-bordo e --cor-primaria-texto entraram em 01/12/2026; --sidebar-largura e --topbar-altura são medida de layout e ficam). Sombra segue a ADR-019: em repouso, elevation-raised (nenhuma); só o flutuante (sugestões do autocomplete, painel mobile) leva elevation-overlay. Tema escuro vem de graça: cada token já muda por data-theme e por prefers-color-scheme. Nomes que enganam no original ficam corrigidos pelo papel: --cor-primaria-clara é o hover (e é mais escura), --cor-primaria-escura é ênfase de texto (e fica clara no escuro). --cor-texto-fraco sobe para o mesmo degrau do secundário: 3,07:1 em legenda de 12px não passa, e a ADR-024 já fixou um degrau só abaixo do primário. --faixa-bordo era o degradê do topo e do rodapé (ADR-019: superfície de marca sólida).",
       "props": {
         "--cor-primaria": { "token": "color-action-primary-default" },
         "--cor-primaria-clara": { "token": "color-action-primary-hover" },
@@ -69,7 +69,9 @@
         "--sombra-lg": { "token": "elevation-overlay" },
         "--espaco-sm": { "token": "space-stack-sm" },
         "--espaco-md": { "token": "space-stack-md" },
-        "--espaco-lg": { "token": "space-stack-lg" }
+        "--espaco-lg": { "token": "space-stack-lg" },
+        "--cor-primaria-texto": { "token": "color-text-link" },
+        "--faixa-bordo": { "literal": "var(--ucam-color-surface-brand)" }
       }
     },
     {
@@ -269,16 +271,157 @@
         "background-color": { "literal": "transparent" },
         "pointer-events": { "literal": "none" }
       }
+    },
+    {
+      "seletor": "section:has(> form):not(.sem-aviso-filtro)::before",
+      "nota": "O aviso \"Selecione os filtros abaixo… Campos marcados com * são obrigatórios\" em toda tela de filtro sai: repete o que o rótulo e o asterisco já dizem, e texto de apoio em excesso é a queixa que mais volta (01/12/2026). Era pendente desde setembro.",
+      "props": {
+        "content": { "literal": "none" },
+        "display": { "literal": "none" }
+      }
+    },
+    {
+      "seletor": ".instrucoes, .intervalo-data__separador, .lista-celula-grade small, .aula-mapa__ocupacao, .progresso-matriz__legenda, .acumulador__lista:empty::before",
+      "nota": "Texto de apoio em cinza literal (#4b5563, #555, #666, #6b7280): vai para o degrau secundário, o único abaixo do primário (ADR-024), que passa 4,5:1 nos dois temas.",
+      "props": {
+        "color": { "token": "color-text-secondary" }
+      }
+    },
+    {
+      "seletor": ".kpi--warn .stat-portal__icone, .kpi--info .stat-portal__icone",
+      "nota": "ADR-034: o tom pinta o número, nunca o ladrilho. O ícone do indicador fica neutro, como o .ucam-stat__figura.",
+      "props": {
+        "background-color": { "token": "color-surface-sunken" },
+        "color": { "token": "color-text-secondary" }
+      }
+    },
+    {
+      "seletor": ".celula-grade--vazia",
+      "nota": "ADR-040: nenhum fundo cinza no claro. A célula vazia da grade continua à vista pelo travessão e pelo filete, não por um chão próprio.",
+      "props": {
+        "background-color": { "literal": "transparent" }
+      }
+    },
+    {
+      "seletor": ".alerta-prerequisito",
+      "nota": "Pré-requisito não cumprido é aviso, no tom de aviso e com o filete de 3px do .ucam-alert, não um cartão bordô (a marca não sinaliza estado).",
+      "props": {
+        "background": { "token": "color-feedback-warning-background" },
+        "border": { "literal": "1px solid var(--ucam-color-feedback-warning-border)" },
+        "border-left": { "literal": "3px solid var(--ucam-color-feedback-warning-graphic)" },
+        "border-radius": { "token": "radius-miudo" }
+      }
+    },
+    {
+      "seletor": ".menu-relatorios__link.active",
+      "nota": "Item aberto do menu como o .ucam-nav__item[aria-current]: fundo diluído da ação e peso de ação, texto primário. Bloco bordô com texto branco pesava mais que o conteúdo.",
+      "props": {
+        "background": { "token": "color-action-primary-subtle" },
+        "color": { "token": "color-text-primary" },
+        "font-weight": { "token": "typography-action-font-weight" }
+      }
+    },
+    {
+      "seletor": ".menu-relatorios__ponto",
+      "props": {
+        "background": { "token": "color-border-strong" }
+      }
+    },
+    {
+      "seletor": ".menu-relatorios__link.active .menu-relatorios__ponto",
+      "props": {
+        "background": { "token": "color-action-primary-default" }
+      }
+    },
+    {
+      "seletor": ".menu-relatorios__link.active .menu-relatorios__perfil",
+      "props": {
+        "color": { "token": "color-text-secondary" }
+      }
+    },
+    {
+      "seletor": ".pular-conteudo",
+      "nota": "Como o .ucam-skip: superfície elevada, texto de link e canto de controle, em vez de pílula bordô de 10px.",
+      "props": {
+        "background": { "token": "color-surface-raised" },
+        "color": { "token": "color-text-link" },
+        "border": { "literal": "1px solid var(--ucam-color-border-default)" },
+        "border-radius": { "token": "radius-control-sm" },
+        "box-shadow": { "token": "elevation-overlay" }
+      }
+    },
+    {
+      "seletor": ".paginacao__seta--desabilitada",
+      "nota": "ADR-042: desabilitado é cor explícita sobre o chão de sempre, sem fundo próprio.",
+      "props": {
+        "color": { "token": "color-text-disabled" },
+        "background-color": { "literal": "transparent" },
+        "border-color": { "literal": "transparent" }
+      }
+    },
+    {
+      "seletor": ".campo-formulario select:hover:not(:disabled), .campo-formulario input:hover:not(:disabled)",
+      "props": {
+        "border-color": { "token": "color-border-strong" }
+      }
+    },
+    {
+      "seletor": ".celula-calor--0",
+      "nota": "Mapa de calor em sete degraus da cor de ação misturada ao chão (era uma rampa bordô em hex). Texto primário até o quarto degrau, tinta sobre ação nos dois últimos.",
+      "props": {
+        "background": { "literal": "var(--ucam-color-surface-default)" },
+        "color": { "token": "color-text-primary" }
+      }
+    },
+    {
+      "seletor": ".celula-calor--1",
+      "props": {
+        "background": { "literal": "color-mix(in oklab, var(--ucam-color-action-primary-default) 12%, var(--ucam-color-surface-default))" },
+        "color": { "token": "color-text-primary" }
+      }
+    },
+    {
+      "seletor": ".celula-calor--2",
+      "props": {
+        "background": { "literal": "color-mix(in oklab, var(--ucam-color-action-primary-default) 24%, var(--ucam-color-surface-default))" },
+        "color": { "token": "color-text-primary" }
+      }
+    },
+    {
+      "seletor": ".celula-calor--3",
+      "props": {
+        "background": { "literal": "color-mix(in oklab, var(--ucam-color-action-primary-default) 40%, var(--ucam-color-surface-default))" },
+        "color": { "token": "color-text-primary" }
+      }
+    },
+    {
+      "seletor": ".celula-calor--4",
+      "props": {
+        "background": { "literal": "color-mix(in oklab, var(--ucam-color-action-primary-default) 60%, var(--ucam-color-surface-default))" },
+        "color": { "token": "color-text-primary" }
+      }
+    },
+    {
+      "seletor": ".celula-calor--5",
+      "props": {
+        "background": { "literal": "color-mix(in oklab, var(--ucam-color-action-primary-default) 80%, var(--ucam-color-surface-default))" },
+        "color": { "token": "color-text-on-action" }
+      }
+    },
+    {
+      "seletor": ".celula-calor--6",
+      "props": {
+        "background": { "literal": "color-mix(in oklab, var(--ucam-color-action-primary-default) 100%, var(--ucam-color-surface-default))" },
+        "color": { "token": "color-text-on-action" }
+      }
     }
   ],
   "pendentes": [
     "loading-overlay → estado loading do botão primário e formulário inerte (ADR-005; exige trocar carregamento.js)",
     ".botao--desabilitado em <a> → aria-disabled=true na marcação; pointer-events:none sozinho não avisa o leitor de tela",
-    "section:has(> form)::before com texto de ajuda → frase na marcação, no hint da seção",
     ".app-container:has(.page-head) section > h1 → remover o h1 duplicado dos templates em vez de escondê-lo",
     "acumulador (filtro-dinamico.js) → combobox + lista + input hidden por item, com revalidação ao confirmar (padrão consulta-relatorio)",
     "grafico-barras.js sobre Chart.js vendorizado → ucam-chart (ADR-014), na migração da tela",
-    "ícones SVG em data: URI com cor gravada (.botoes-exportacao .botao::before) → sprite do DS com currentColor",
-    "prefers-reduced-motion → não existe no main.css; a regra do DS só alcança o escopo .ucam"
+    "ícones SVG em data: URI com cor gravada (.botoes-exportacao .botao::before) → sprite do DS com currentColor"
   ]
 }

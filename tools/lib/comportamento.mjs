@@ -58,6 +58,7 @@ export const COMPONENTE = [
   'popoverScript',
   'sliderScript',
   'mascaraScript',
+  'gruposPaginaScript',
 ];
 
 /** Só a tela de referência: montam o fixture, não um componente. */

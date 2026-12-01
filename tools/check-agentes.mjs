@@ -141,6 +141,18 @@ if (ultima && !agents.includes(ultima.id)) {
   avisos.push(`${ultima.id} (${ultima.data}) é a decisão aceita mais recente e não aparece no AGENTS.md — confira ADRS_ESSENCIAIS em tools/build-agentes.mjs`);
 }
 
+// 5. Todo tarball citado no texto do kit tem o nome que o npm pack dá ao
+//    pacote (@ucamds/ds-mcp → ucamds-ds-mcp-x.y.z.tgz). Em 01/12/2026 o
+//    comando de instalação do README e do AGENTS.md ainda dizia ucam-ds-mcp
+//    desde a troca de escopo (ADR-095): 404 para quem copiasse.
+const ESCOPO = JSON.parse(readFileSync(join(ROOT, 'ui', 'projects', 'ui', 'package.json'), 'utf8')).name.split('/')[0].slice(1);
+const readme = readFileSync(join(KIT, 'README.md'), 'utf8');
+for (const [onde, texto] of [['AGENTS.md', agents], ['README.md', readme], ['llms.txt', llms]]) {
+  for (const m of texto.matchAll(/\/([a-z0-9-]+)-\d+\.\d+\.\d+\.tgz/g)) {
+    if (!m[1].startsWith(ESCOPO + '-')) problemas.push(`${onde} cita ${m[0].slice(1)}: o npm pack do escopo @${ESCOPO} gera ${ESCOPO}-…, o link dá 404`);
+  }
+}
+
 /* ---------------------------------------------------------------- saída --- */
 
 const rotulo = 'kit de agentes';

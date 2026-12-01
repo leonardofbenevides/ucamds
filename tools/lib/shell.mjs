@@ -9020,9 +9020,55 @@ export const filtrosLevaScript = `
     return base + (base.indexOf('#') === 0 ? (base.indexOf('?') < 0 ? '?' : '&') : '?') + q.toString();
   }
 
+  /* LEMBRAR A ESCOLHA (01/12/2026, vindo do Relatórios Acadêmicos, onde a
+   * Secretaria conferia o mesmo aluno várias vezes e redigitava o nome a
+   * cada volta). O campo com data-lembrar guarda o valor na sessão do
+   * navegador ao gerar o relatório e o repõe quando a tela de filtros abre
+   * de novo, venha de onde vier (menu, catálogo). Só em campo que não
+   * depende de outro: repor um filho de cascata sem o pai deixa a tela
+   * incoerente. Digitar no campo esquece; o botão com data-esquece-lembrados
+   * (troca de base, de unidade) apaga todas as lembranças, porque o valor é
+   * de uma base só. A URL (?f=, vinda do Alterar filtros) vence a lembrança. */
+  var LEMBRA = 'ucam-lembrar:';
+  function chaveLembra(c) { return LEMBRA + location.pathname + '#' + c.id; }
+  function valorDe(c) {
+    if (c.hasAttribute('data-listbox')) return Array.prototype.indexOf.call(document.querySelectorAll('#' + c.id + '-lb [role=option]'), document.querySelector('#' + c.id + '-lb [aria-selected=true]'));
+    return c.tagName === 'SELECT' ? c.selectedIndex : c.value;
+  }
+  function poe(c, v) {
+    if (c.hasAttribute('data-listbox')) {
+      var ops = document.querySelectorAll('#' + c.id + '-lb [role=option]');
+      if (!ops[v]) return;
+      Array.prototype.forEach.call(ops, function (o, i) { o.setAttribute('aria-selected', i === v ? 'true' : 'false'); });
+      c.textContent = ops[v].textContent;
+      if (ops[v].hasAttribute('data-valor')) c.setAttribute('data-valor', ops[v].getAttribute('data-valor'));
+      c.removeAttribute('data-vazio');
+    } else if (c.tagName === 'SELECT') c.selectedIndex = v;
+    else c.value = v;
+  }
+  function esquece(c) { try { sessionStorage.removeItem(chaveLembra(c)); } catch (err) {} }
+  document.addEventListener('input', function (e) {
+    var c = e.target.closest && e.target.closest('[data-lembrar][id]');
+    if (c && e.isTrusted) esquece(c);
+  });
+
   document.addEventListener('click', function (e) {
+    var tudo = e.target.closest && e.target.closest('[data-esquece-lembrados]');
+    if (tudo) {
+      try {
+        for (var i = sessionStorage.length - 1; i >= 0; i--) {
+          var k = sessionStorage.key(i);
+          if (k && k.indexOf(LEMBRA) === 0) sessionStorage.removeItem(k);
+        }
+      } catch (err) {}
+    }
+    var limpa = e.target.closest && e.target.closest('[data-acao="limpar-campos"]');
+    if (limpa) Array.prototype.forEach.call(document.querySelectorAll('[data-lembrar][id]'), esquece);
     var ida = e.target.closest && e.target.closest('a[data-leva-filtros]');
     if (ida) {
+      Array.prototype.forEach.call(raizDosFiltros().querySelectorAll('[data-lembrar][id]'), function (c) {
+        try { sessionStorage.setItem(chaveLembra(c), JSON.stringify(valorDe(c))); } catch (err) {}
+      });
       var ordem = [], chips = {}, valores = {};
       campos(raizDosFiltros()).forEach(function (c) {
         var v = texto(c);
@@ -9069,25 +9115,119 @@ export const filtrosLevaScript = `
         });
       } catch (err) {}
     }
+    if (!document.querySelector('a[data-leva-filtros]')) return;
     var f = q.get('f');
-    if (!f || !document.querySelector('a[data-leva-filtros]')) return;
+    if (!f) {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-lembrar][id]'), function (c) {
+        var guardado = null;
+        try { guardado = sessionStorage.getItem(chaveLembra(c)); } catch (err) {}
+        if (guardado === null) return;
+        try { poe(c, JSON.parse(guardado)); } catch (err) {}
+      });
+      return;
+    }
     var valores = {};
     try { valores = JSON.parse(f); } catch (err) { return; }
     Object.keys(valores).forEach(function (id) {
       var c = document.getElementById(id);
-      if (!c) return;
-      var v = valores[id];
-      if (c.hasAttribute('data-listbox')) {
-        var ops = document.querySelectorAll('#' + id + '-lb [role=option]');
-        if (!ops[v]) return;
-        Array.prototype.forEach.call(ops, function (o, i) { o.setAttribute('aria-selected', i === v ? 'true' : 'false'); });
-        c.textContent = ops[v].textContent;
-        if (ops[v].hasAttribute('data-valor')) c.setAttribute('data-valor', ops[v].getAttribute('data-valor'));
-        c.removeAttribute('data-vazio');
-      } else if (c.tagName === 'SELECT') c.selectedIndex = v;
-      else c.value = v;
+      if (c) poe(c, valores[id]);
     });
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', roda);
+  else roda();
+})();
+`;
+
+/* PAGINAR SEM PARTIR O GRUPO (01/12/2026, vindo do Relatórios Acadêmicos,
+ * paginacao-grupos.js). Relatório agrupado (uma seção e uma tabela por
+ * curso, turma, período) não pagina por LIMIT/OFFSET: a página cortaria um
+ * grupo no meio. O contêiner com data-pagina-grupos="N" junta grupo a grupo
+ * até N linhas por página e nunca divide um; grupo maior que N ocupa uma
+ * página sozinho. Até N linhas no total, nada muda. Sem script, todos os
+ * grupos aparecem; no papel também (a folha de impressão mostra o
+ * relatório inteiro e esconde a paginação). */
+export const gruposPaginaScript = `
+(function () {
+  function ic(nome) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + nome + '"/></svg>'; }
+  function monta(caixa) {
+    var limite = parseInt(caixa.getAttribute('data-pagina-grupos'), 10) || 100;
+    var grupos = Array.prototype.filter.call(caixa.children, function (g) { return g.querySelector('tbody tr'); });
+    var paginas = [[]], linhas = [0], total = 0;
+    grupos.forEach(function (g) {
+      var n = g.querySelectorAll('tbody tr').length;
+      total += n;
+      var k = paginas.length - 1;
+      if (linhas[k] > 0 && linhas[k] + n > limite) { paginas.push([]); linhas.push(0); k++; }
+      paginas[k].push(g);
+      linhas[k] += n;
+    });
+    if (paginas.length < 2) return;
+    var nav = document.createElement('nav');
+    nav.className = 'ucam-pagination ucam-pagination--grupos';
+    nav.setAttribute('aria-label', 'Páginas do relatório');
+    var eco = document.createElement('p');
+    eco.className = 'ucam-pagination__range';
+    eco.setAttribute('role', 'status');
+    nav.appendChild(eco);
+    var ant = document.createElement('button');
+    ant.type = 'button';
+    ant.className = 'ucam-pagination__page ucam-pagination__salto';
+    ant.setAttribute('aria-label', 'Página anterior');
+    ant.innerHTML = ic('chevronLeft') + ' Anterior';
+    nav.appendChild(ant);
+    var nums = paginas.map(function (p, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ucam-pagination__page';
+      b.textContent = String(i + 1);
+      b.setAttribute('aria-label', 'Página ' + (i + 1) + ' de ' + paginas.length);
+      b.addEventListener('click', function () { vai(i, true); });
+      nav.appendChild(b);
+      return b;
+    });
+    var prox = document.createElement('button');
+    prox.type = 'button';
+    prox.className = 'ucam-pagination__page ucam-pagination__salto';
+    prox.setAttribute('aria-label', 'Próxima página');
+    prox.innerHTML = 'Próxima ' + ic('chevronRight');
+    nav.appendChild(prox);
+    var ultimo = grupos[grupos.length - 1];
+    ultimo.parentNode.insertBefore(nav, ultimo.nextSibling);
+    var atual = 0;
+    function vai(i, foca) {
+      if (i < 0 || i >= paginas.length) return;
+      atual = i;
+      paginas.forEach(function (p, j) {
+        p.forEach(function (g) { if (j === i) g.removeAttribute('data-pagina-fora'); else g.setAttribute('data-pagina-fora', ''); });
+      });
+      nums.forEach(function (b, j) { if (j === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      ant.setAttribute('aria-disabled', String(i === 0));
+      prox.setAttribute('aria-disabled', String(i === paginas.length - 1));
+      var antes = 0;
+      for (var j = 0; j < i; j++) antes += linhas[j];
+      eco.textContent = (antes + 1) + '–' + (antes + linhas[i]) + ' de ' + total + ' linhas';
+      if (foca) {
+        var t = paginas[i][0].querySelector('h2, h3, h4') || paginas[i][0];
+        if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+        t.focus({ preventScroll: true });
+        // A barra de visão gruda no topo: o título iria parar embaixo dela.
+        var barra = document.querySelector('.ucam-viewbar');
+        var topo = barra && getComputedStyle(barra).position === 'sticky' ? barra.getBoundingClientRect().bottom : 0;
+        var rolo = paginas[i][0].parentElement;
+        while (rolo && rolo !== document.body) {
+          var oy = getComputedStyle(rolo).overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && rolo.scrollHeight > rolo.clientHeight) break;
+          rolo = rolo.parentElement;
+        }
+        if (!rolo || rolo === document.body) rolo = document.scrollingElement;
+        rolo.scrollBy({ top: paginas[i][0].getBoundingClientRect().top - topo - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+    }
+    ant.addEventListener('click', function () { if (ant.getAttribute('aria-disabled') !== 'true') vai(atual - 1, true); });
+    prox.addEventListener('click', function () { if (prox.getAttribute('aria-disabled') !== 'true') vai(atual + 1, true); });
+    vai(0, false);
+  }
+  function roda() { Array.prototype.forEach.call(document.querySelectorAll('[data-pagina-grupos]'), monta); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', roda);
   else roda();
 })();

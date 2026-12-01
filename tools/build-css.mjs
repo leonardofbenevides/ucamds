@@ -5400,6 +5400,45 @@ ${SISTEMAS.map((s) => '.ucam-icon-tile--' + s + ' { --ucam-tile-cor: var(--ucam-
   color: var(--ucam-color-text-secondary);
 }
 
+/* GRUPO FORA DA PÁGINA (gruposPaginaScript). Só na tela: o papel recebe o
+ * relatório inteiro, e a paginação já some na folha de impressão. */
+@media screen {
+  [data-pagina-fora] { display: none !important; }
+}
+.ucam-pagination--grupos { padding-inline: 0; padding-block-start: 0; }
+/* O título recebe o foco para o leitor de tela anunciar a página nova; não
+ * é controle, e o anel nele lia como campo selecionado. */
+[data-pagina-grupos] [tabindex="-1"]:focus { outline: none; }
+
+/* ---------------------------------------------- valor contra o limite --- */
+/* 01/12/2026, vindo do Relatórios Acadêmicos (valor-alerta). Quando a tela
+ * já calcula um valor que tem limite de negócio (faltas contra o limite da
+ * disciplina, vagas contra a capacidade), a pessoa não deveria comparar dois
+ * números de cabeça. O tom pinta o NÚMERO, como no indicador (ADR-034), no
+ * tom de aviso: é aviso, não erro, e vermelho é de destruição (ADR-002). A
+ * razão vai na célula para o leitor de tela (ucam-sr-only, "acima do limite
+ * de 15"). Um nível só: o "perto do limite" da origem não ganha tom, porque
+ * cor que aparece em metade das linhas deixa de apontar a exceção (ADR-050).
+ * Era ucam-descricao__valor--warning emprestado da lista de descrição. */
+.td--limite {
+  color: var(--ucam-color-feedback-warning-foreground);
+  font-weight: var(--ucam-typography-label-font-weight);
+}
+
+/* ------------------------------------------- choque na célula da grade --- */
+/* Dois itens no mesmo cruzamento (duas aulas na mesma faixa) empilham na
+ * célula, e o choque se diz por ícone e pela palavra, além do tom; a lista
+ * dos pares vai por escrito num aviso acima da grade. */
+.td--choque__rotulo {
+  display: flex;
+  align-items: center;
+  gap: var(--ucam-space-inline-xs);
+  color: var(--ucam-color-feedback-warning-foreground);
+  font-size: var(--ucam-typography-body-sm-font-size);
+  font-weight: var(--ucam-typography-label-font-weight);
+}
+.td--choque__item { display: block; }
+
 /* ------------------------------------------------------------ feedback --- */
 
 .ucam-alert {

@@ -54,6 +54,7 @@ import {
   criadoScript,
   filtrosLevaScript,
   estadosDaListaScript,
+  gruposPaginaScript,
   sessaoScript,
   navScript,
   contadorScript,
@@ -432,6 +433,7 @@ ${proj.id === 'vestibular' ? `<script>${provaScript}</script>` : ''}
 <script>${filtrosLevaScript}</script>
 <script>${estadosDaListaScript}</script>
 <script>${sessaoScript}</script>
+${t.preview.includes('data-pagina-grupos') ? `<script>${gruposPaginaScript}</script>` : ''}
 <script>${barraDoQuadroScript}</script>
 ${t.preview.includes('data-grafico') ? `<script src="echarts.min.js"></script>
 <script>${graficoScript}</script>` : ''}

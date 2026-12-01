@@ -105,13 +105,13 @@ Até existir registro privado, os pacotes saem como tarball de \`dist/pacotes/\`
 
 \`\`\`bash
 # Trilho A — legado (traz tokens, ícones e fontes junto)
-pnpm add ${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucam-css-${VERSAO}.tgz
+pnpm add ${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucamds-css-${VERSAO}.tgz
 
 # Trilho B — Angular moderno
-pnpm add ${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucam-ui-${VERSAO}.tgz ${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucam-tokens-${VERSAO}.tgz
+pnpm add ${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucamds-ui-${VERSAO}.tgz ${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucamds-tokens-${VERSAO}.tgz
 
 # Agentes, em qualquer trilho
-pnpm add -D ${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucam-ds-mcp-${VERSAO}.tgz
+pnpm add -D ${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucamds-ds-mcp-${VERSAO}.tgz
 npx ucam-ds instalar
 \`\`\``;
 };
@@ -127,7 +127,7 @@ const REGRAS_DE_OURO = [
   'Antes de concluir, rode `ucam_check_usage` (ou `npx ucam-ds checar <arquivo>`) e corrija todo erro.',
 ];
 
-const ADRS_ESSENCIAIS = new Set(['ADR-001', 'ADR-002', 'ADR-003', 'ADR-004', 'ADR-007', 'ADR-011', 'ADR-015', 'ADR-022', 'ADR-023', 'ADR-027', 'ADR-029', 'ADR-033', 'ADR-034', 'ADR-042', 'ADR-044', 'ADR-054', 'ADR-055', 'ADR-056', 'ADR-060', 'ADR-061', 'ADR-062', 'ADR-063', 'ADR-064', 'ADR-065', 'ADR-066', 'ADR-070', 'ADR-074', 'ADR-075', 'ADR-077', 'ADR-078', 'ADR-081', 'ADR-082', 'ADR-083', 'ADR-084', 'ADR-085', 'ADR-086', 'ADR-088', 'ADR-089', 'ADR-090', 'ADR-091', 'ADR-092', 'ADR-093']);
+const ADRS_ESSENCIAIS = new Set(['ADR-001', 'ADR-002', 'ADR-003', 'ADR-004', 'ADR-007', 'ADR-011', 'ADR-015', 'ADR-022', 'ADR-023', 'ADR-027', 'ADR-029', 'ADR-033', 'ADR-034', 'ADR-042', 'ADR-044', 'ADR-054', 'ADR-055', 'ADR-056', 'ADR-060', 'ADR-061', 'ADR-062', 'ADR-063', 'ADR-064', 'ADR-065', 'ADR-066', 'ADR-070', 'ADR-074', 'ADR-075', 'ADR-077', 'ADR-078', 'ADR-081', 'ADR-082', 'ADR-083', 'ADR-084', 'ADR-085', 'ADR-086', 'ADR-088', 'ADR-089', 'ADR-090', 'ADR-091', 'ADR-092', 'ADR-093', 'ADR-094', 'ADR-096']);
 
 
 const secaoEstados = () => {
@@ -259,7 +259,7 @@ ${porCategoria(componentes, (c) => `\`${c.selector}\``)}
 
 Os sites — candidomendes.edu.br, CENPRE, Campos — têm um sistema próprio sobre as mesmas fundações (ADR-067), com base no bordô do site da Candido Mendes (ADR-079). **Não misture os dois**: em site, as classes são \`.ucam-site-*\` sob um ancestral \`.ucam-site\` e os tokens são \`--ucam-site-*\` semânticos; os \`<ucam-*>\` e o \`.ucam-btn\` da aplicação não pintam numa página que só carrega a folha dos sites.
 
-- CSS puro (WordPress, HTML): \`@ucamds/site-css\` — \`${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucam-site-css-${VERSAO}.tgz\`, depois \`<link>\` para \`css/ucam-site-fonts.css\` e \`css/ucam-site.css\`.
+- CSS puro (WordPress, HTML): \`@ucamds/site-css\` — \`${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucamds-site-css-${VERSAO}.tgz\`, depois \`<link>\` para \`css/ucam-site-fonts.css\` e \`css/ucam-site.css\`.
 - Angular: \`@ucamds/site-ui\` — diretivas finas sobre a mesma folha (\`a[ucamSiteButton]\`, \`section[ucamSiteHero]\`…), sem estilo próprio; pede a folha na mesma versão.
 - No MCP, passe \`familia: "site"\`: \`ucam_list_components\`, \`ucam_get_component\` (devolve o HTML da demo, pronto para copiar, e o uso em Angular) e \`ucam_get_tokens\`. Seletor \`ucam-site-<id>\` também resolve sozinho. \`ucam_check_usage\` reconhece as classes dos sites e reprova primitiva \`--ucam-site-wine-600\` como reprova a da aplicação.
 
@@ -496,7 +496,7 @@ Kit do Design System da UCAM para agentes de IA e para quem os usa: servidor MCP
 Não há registro privado, então o pacote se instala pela URL do tarball — \`pnpm add @ucamds/ds-mcp\` não resolve.
 
 \`\`\`bash
-pnpm add -D ${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucam-ds-mcp-${VERSAO}.tgz
+pnpm add -D ${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucamds-ds-mcp-${VERSAO}.tgz
 npx ucam-ds instalar
 \`\`\`
 

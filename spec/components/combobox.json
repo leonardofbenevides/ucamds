@@ -158,6 +158,12 @@
       "descricao": "Default diferente do Select: uma lista longa costuma ter rótulos longos, e a largura pelo conteúdo faria o campo saltar de tamanho a cada escolha."
     },
     {
+      "nome": "lembrar",
+      "tipo": "string | null",
+      "default": "null",
+      "descricao": "Chave para lembrar a escolha na sessão do navegador (sessionStorage, prefixo ucam-lembrar:). A escolha volta quando o campo nasce vazio de novo, com o rótulo, mesmo que a busca no servidor ainda não a tenha trazido. Só em campo sem dependência (com dependsOn é ignorada: repor o filho sem o pai deixa a tela incoerente). Digitar no campo ou limpá-lo esquece; trocar de base ou de unidade apaga todas (UcamCombobox.esquecerTudo()). Veio do Relatórios Acadêmicos (lembrarSelecao, 25/11/2026): a Secretaria conferia o mesmo aluno várias vezes e redigitava o nome a cada volta."
+    },
+    {
       "nome": "dependsOn",
       "tipo": "string | null",
       "default": "null",
@@ -349,8 +355,9 @@
   "implementacao": {
     "trilho_a": {
       "contrato": "Não existe no Trilho A. O painel, o filtro e o teclado precisam de JavaScript; a camada CSS entrega apenas .ucam-select, e o contrato manda cair para ele em tela legada.",
-      "raiz": "não entrega"
+      "raiz": "não entrega",
+      "nota": "Na tela de filtros do Trilho A, o mesmo comportamento vale para select e campo de texto com data-lembrar (filtrosLevaScript): guarda ao gerar o relatório (a[data-leva-filtros]) e repõe ao abrir a tela; Limpar campos e digitar esquecem; um botão com data-esquece-lembrados apaga todas."
     },
-    "trilho_b": "ui/projects/ui/src/lib/ucam/combobox/ucam-combobox.ts — <ucam-combobox>. A escala do Select. Entradas: label, labelHidden, options, placeholder, searchPlaceholder, emptyText, hint, required, disabled, loading, invalid, errorMessage, clearable, width, dependsOn, dependencyFilled, value. Saídas: queryChange. (Entrada escrita em 29/09/2026 a partir do código; o contrato manda nos nomes.)"
+    "trilho_b": "ui/projects/ui/src/lib/ucam/combobox/ucam-combobox.ts — <ucam-combobox>. A escala do Select. Entradas: label, labelHidden, options, placeholder, searchPlaceholder, emptyText, hint, required, disabled, loading, invalid, errorMessage, clearable, width, dependsOn, dependencyFilled, lembrar, value. Estático: esquecerTudo(). Saídas: queryChange. (Entrada escrita em 29/09/2026 a partir do código; o contrato manda nos nomes.)"
   }
 }

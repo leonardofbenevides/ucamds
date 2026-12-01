@@ -643,7 +643,10 @@
       "nunca": "Preencher com 0 nem com \"N/A\" cru. Zero é um valor legítimo e mente sobre o dado; \"N/A\" é sigla que a tela nunca explica."
     },
     "numero": "type=number e type=currency alinham ao fim e recebem tabular-nums, com a MESMA quantidade de casas decimais em toda a coluna. Casa decimal irregular destrói a varredura vertical, que é a única razão de alinhar à direita.",
-    "data": "type=date usa formato curto e estável na coluna. A data por extenso vai na tela de detalhe, não na grade."
+    "data": "type=date usa formato curto e estável na coluna. A data por extenso vai na tela de detalhe, não na grade.",
+    "limite": "Valor que a tela já compara com um limite de negócio (faltas contra o limite da disciplina, vagas contra a capacidade) leva .td--limite na célula: o número no tom de aviso e em peso de rótulo, e a razão em sr-only (\"acima do limite de 15 faltas\"). Um nível só — \"perto do limite\" não ganha tom, porque cor em metade das linhas deixa de apontar a exceção (ADR-050). Aviso, não erro: vermelho é de destruição (ADR-002). A comparação vem pronta do servidor; a tela só lê.",
+    "choque": "Dois itens no mesmo cruzamento de uma grade (duas aulas na mesma faixa) empilham na célula como .td--choque__item, abertos por .td--choque__rotulo com o ícone triangleAlert e a palavra Choque. O par vai também por escrito num ucam-alert--warning acima da grade. Nunca descartar um dos dois nem escolher o primeiro.",
+    "aDefinir": "Dado que ainda não existe (sala não alocada, data de prova não divulgada) diz isso em texto: \"A definir\", \"A divulgar\". Travessão é reservado ao que não existe de propósito (horário sem aula)."
   },
   "limites": {
     "$descricao": "É o componente de maior superfície do sistema — e por isso o mais usado fora de lugar. Tabela é para COMPARAR registros pelos mesmos atributos. Onde não há comparação, não há tabela.",
@@ -655,7 +658,8 @@
       "Agrupar com subtotal tem dois caminhos, e os dois são desta tabela desde 06/10/2026: quando o grupo é um registro com números próprios (a unidade e os cursos dela), é a linha que abre subtabela (row-detail); quando o grupo é só um rótulo sobre colunas, é o cabeçalho em dois andares (column-group). Grupo e subgrupo aninhados em mais de um nível continuam fora: cada grupo vira uma seção com título e tabela própria.",
       "Acima de 20 linhas por página, paginação é obrigatória — 40 quando density=compact, que cabe mais linha no mesmo espaço.",
       "Tabela com linha que abre subtabela não ordena, não pagina e não filtra as linhas no navegador: a linha de detalhe é irmã da linha mãe, e reordenar separaria uma da outra. Ordenação, página e filtro vêm prontos do servidor.",
-      "A linha de totais nunca é a última linha do tbody com negrito: é tfoot. Leitor de tela e exportação distinguem rodapé de registro; negrito não."
+      "A linha de totais nunca é a última linha do tbody com negrito: é tfoot. Leitor de tela e exportação distinguem rodapé de registro; negrito não.",
+      "Relatório agrupado (uma seção e uma tabela por curso, turma, período) não pagina por LIMIT/OFFSET, porque a página cortaria um grupo no meio. O contêiner dos grupos leva data-pagina-grupos=\"N\" (gruposPaginaScript): junta grupo a grupo até N linhas por página, nunca divide um, e grupo maior que N ocupa uma página sozinho. Até N linhas no total, nada muda; sem script e no papel aparecem todos. Lista simples continua paginando no servidor. Veio do Relatórios Acadêmicos (paginacao-grupos.js, 16/10/2026)."
     ],
     "motivo": "O limiar de 20/40 vem do Pajamas (GitLab), que opera tabelas de crescimento aberto há anos. Sem limiar, a rolagem substitui a navegação em silêncio e o resumo de resultados perde a função."
   },

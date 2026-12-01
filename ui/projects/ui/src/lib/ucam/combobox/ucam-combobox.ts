@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -7,6 +8,7 @@ import {
   input,
   model,
   output,
+  signal,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
@@ -96,7 +98,7 @@ export interface UcamComboboxOption {
           [ariaLabel]="label()"
           [ariaDescribedBy]="describedBy() ?? ''"
           (zValueChange)="onEscolha($event)"
-          (zQueryChange)="queryChange.emit($event)"
+          (zQueryChange)="aoDigitar($event)"
         >
           <!-- zShowClear só com valor e só quando o campo não é obrigatório:
                limpar um campo obrigatório só produz formulário inválido. -->
@@ -156,6 +158,17 @@ export class UcamCombobox implements ControlValueAccessor {
   readonly dependsOn = input<string | null>(null);
   readonly dependencyFilled = input(true, { transform: booleanAttribute });
 
+  /**
+   * Chave para lembrar a escolha na sessão do navegador (sessionStorage,
+   * prefixo 'ucam-lembrar:'). A escolha volta quando o campo nasce vazio de
+   * novo — a Secretaria conferia o mesmo aluno várias vezes e redigitava o
+   * nome a cada volta (Relatórios Acadêmicos, 25/11/2026). Ignorada em campo
+   * dependente (dependsOn): repor o filho sem o pai deixa a tela incoerente.
+   * Digitar no campo ou limpá-lo esquece. A troca de base ou de unidade apaga
+   * todas: UcamCombobox.esquecerTudo().
+   */
+  readonly lembrar = input<string | null>(null);
+
   readonly value = model<string>('');
   /*
    * O output vem do model() acima — declarar um output homônimo colidia com
@@ -165,6 +178,60 @@ export class UcamCombobox implements ControlValueAccessor {
   readonly queryChange = output<string>();
 
   protected readonly ids = nextFieldIds('ucam-cbx');
+
+  static readonly PREFIXO_LEMBRAR = 'ucam-lembrar:';
+
+  /** Apaga todas as escolhas lembradas: o valor é de uma base só. */
+  static esquecerTudo(): void {
+    try {
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k?.startsWith(UcamCombobox.PREFIXO_LEMBRAR)) sessionStorage.removeItem(k);
+      }
+    } catch {
+      /* armazenamento bloqueado: nada a esquecer */
+    }
+  }
+
+  /** A opção lembrada entra na lista se a busca no servidor ainda não a trouxe. */
+  private readonly lembrada = signal<UcamComboboxOption | null>(null);
+
+  protected readonly opcoesEfetivas = computed(() => {
+    const l = this.lembrada();
+    const ops = this.options();
+    return l && !ops.some((o) => o.value === l.value) ? [l, ...ops] : ops;
+  });
+
+  private chaveLembrar(): string | null {
+    const k = this.lembrar();
+    return k && !this.dependsOn() ? UcamCombobox.PREFIXO_LEMBRAR + k : null;
+  }
+
+  private esquecer(): void {
+    const k = this.chaveLembrar();
+    if (!k) return;
+    try { sessionStorage.removeItem(k); } catch { /* bloqueado */ }
+  }
+
+  constructor() {
+    // Depois do primeiro render: o formulário já registrou o onChange e o
+    // writeValue inicial (vazio) já passou — a lembrança não é sobrescrita.
+    afterNextRender(() => {
+      const k = this.chaveLembrar();
+      if (!k || this.value()) return;
+      let guardado: UcamComboboxOption | null = null;
+      try { guardado = JSON.parse(sessionStorage.getItem(k) ?? 'null'); } catch { guardado = null; }
+      if (!guardado?.value) return;
+      this.lembrada.set({ value: guardado.value, label: guardado.label });
+      this.value.set(guardado.value);
+      this.onChangeFn(guardado.value);
+    });
+  }
+
+  protected aoDigitar(q: string): void {
+    if (q) this.esquecer();
+    this.queryChange.emit(q);
+  }
 
   /**
    * O id do input é gerado dentro do z-combobox e não aceita ser passado de
@@ -195,7 +262,7 @@ export class UcamCombobox implements ControlValueAccessor {
 
   protected readonly grupos = computed(() => {
     const out: { nome: string | null; opcoes: UcamComboboxOption[] }[] = [];
-    for (const o of this.options()) {
+    for (const o of this.opcoesEfetivas()) {
       const nome = o.group ?? null;
       const ultimo = out.at(-1);
       if (ultimo && ultimo.nome === nome) ultimo.opcoes.push(o);
@@ -209,6 +276,14 @@ export class UcamCombobox implements ControlValueAccessor {
     const valor = Array.isArray(v) ? (v[0] ?? '') : (v ?? '');
     this.value.set(valor);
     this.onChangeFn(valor);
+    const k = this.chaveLembrar();
+    if (k) {
+      const op = this.opcoesEfetivas().find((o) => o.value === valor);
+      try {
+        if (op) sessionStorage.setItem(k, JSON.stringify({ value: op.value, label: op.label }));
+        else sessionStorage.removeItem(k);
+      } catch { /* bloqueado */ }
+    }
     this.onTouched();
   }
 

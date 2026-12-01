@@ -405,14 +405,16 @@
         "Todo filtro aplicado aparece como chip na fileira de filtros da barra de visão, mesmo o que veio por padrão (o período letivo corrente). Resultado sem resumo é resultado que a pessoa não sabe de onde veio, e é assim que uma planilha de 2025.2 vai parar num relatório de 2026.1.",
         "Exportar não é ação primária: é secundário com menu, um item por formato. Primário é o que faz a tela existir, e nesta tela isso já aconteceu ao gerar (ADR-023).",
         "A exportação sai com timbre institucional e com o mesmo resumo dos filtros no cabeçalho do arquivo — o papel não tem barra de visão para mostrar o período.",
-        "Paginação no servidor, sempre. Carregar tudo e paginar no navegador é o que faz o relatório de 4.000 alunos derrubar a aba — e o resumo no topo (total, por situação) vem da mesma consulta, nunca de uma segunda.",
+        "Paginação no servidor, sempre. Carregar tudo e paginar no navegador é o que faz o relatório de 4.000 alunos derrubar a aba — e o resumo no topo (total, por situação) vem da mesma consulta, nunca de uma segunda. Exceção: relatório agrupado pagina por grupo, no navegador, sem partir um grupo entre duas páginas (data-pagina-grupos, contrato da data-table) — a consulta já trouxe os grupos inteiros, e LIMIT/OFFSET cortaria um no meio.",
         "Enquanto o relatório gera, o botão primário assume o estado loading e o formulário fica inerte. Não existe overlay de tela cheia (ADR-005): a pessoa precisa continuar vendo o que pediu.",
         "Nenhum resultado é caso normal, não erro: EmptyState com a frase dizendo qual combinação de filtros não retornou nada e o botão de alterar filtros. Tabela sem linhas e sem frase é a tela dizendo que quebrou.",
-        "Valor que ultrapassa um limite de negócio (faltas acima de 25%) é cor E texto — a cor no número e a razão em texto ao lado ou em sr-only. Cor sozinha não informa (WCAG 1.4.1), e o mesmo vermelho já é a cor de erro do formulário.",
+        "Valor que ultrapassa um limite de negócio (faltas acima de 25%) é cor E texto: .td--limite pinta o número no tom de aviso e a razão vai em sr-only. Cor sozinha não informa (WCAG 1.4.1). Um nível só: perto do limite não ganha tom.",
         "A tela de resultado imprime só o conteúdo: some a moldura inteira, a paginação e as ações. O que fica é título, chips de filtro, totais, tabela e a nota de atualidade — o suficiente para o papel provar de onde veio.",
         "Campo dependente (turno depende de curso) começa desabilitado, com dica dizendo do que depende. Pai voltando a vazio limpa e desabilita o filho de novo. É a seção dependencia do contrato do Select.",
         "O acumulador — montar uma lista item a item antes de confirmar, como destinatários de uma etiqueta — é combobox + lista + botão de remover, com um input hidden por item. Cada item é validado ao entrar E de novo ao confirmar: o dado pode ter mudado no intervalo.",
-        "A nota de atualidade não é decoração: quando o dado tem defasagem (fechamento de ontem às 23h), ela aparece nas duas telas — no painel de apoio dos filtros e no pé do resultado."
+        "A nota de atualidade não é decoração: quando o dado tem defasagem (fechamento de ontem às 23h), ela aparece nas duas telas — no painel de apoio dos filtros e no pé do resultado.",
+        "Campo de filtro que a pessoa repete a cada consulta e que não depende de outro (aluno, campus) pode ser lembrado (data-lembrar no Trilho A, lembrar no ucam-combobox): volta preenchido quando a tela de filtros abre de novo. Filho de cascata nunca: repor o filho sem o pai deixa a tela incoerente.",
+        "Grade (dia × horário, sala × período) mostra o que falta e o que colide: coluna sem dado aparece vazia, choque aparece na célula com ícone e a palavra, e dado ainda não definido diz \"a definir\". Ver formatacao da data-table."
       ],
       "usa": [
         "ucam-alert",
