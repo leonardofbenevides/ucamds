@@ -52,6 +52,7 @@ import {
   periodoScript,
   diaScript,
   criadoScript,
+  filtrosLevaScript,
   estadosDaListaScript,
   sessaoScript,
   navScript,
@@ -428,6 +429,7 @@ ${proj.id === 'vestibular' ? `<script>${provaScript}</script>` : ''}
 <script>${periodoScript}</script>
 <script>${diaScript}</script>
 <script>${criadoScript}</script>
+<script>${filtrosLevaScript}</script>
 <script>${estadosDaListaScript}</script>
 <script>${sessaoScript}</script>
 <script>${barraDoQuadroScript}</script>

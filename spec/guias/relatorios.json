@@ -45,7 +45,7 @@
         {
           "titulo": "Ler e exportar",
           "passos": [
-            "As etiquetas abaixo do título mostram os filtros usados. Para mudar, clique em Alterar filtros.",
+            "As etiquetas abaixo do título mostram os filtros usados. Para mudar, clique em Alterar filtros: os campos voltam preenchidos e basta trocar o que mudou.",
             "Os cartões de cima somam os alunos por situação.",
             "A tabela vem em páginas; use Anterior, Próxima ou o número da página, no pé.",
             "Clique no título de uma coluna para ordenar por ela.",

@@ -438,7 +438,8 @@
             "A estrutura do padrão: filtros numa tela, resultado com chips, totais, tabela e exportação na outra"
           ],
           "regras": [
-            "Quando a resposta tem tendência ou composição, o gráfico vem antes da tabela que ele resume."
+            "Quando a resposta tem tendência ou composição, o gráfico vem antes da tabela que ele resume.",
+            "A pergunta vai e volta: o primário dos filtros leva os valores (data-leva-filtros), o resultado monta os chips com eles e Alterar filtros (data-volta-filtros) devolve a tela de filtros preenchida (relatorios/filtros e resultado)."
           ]
         },
         {

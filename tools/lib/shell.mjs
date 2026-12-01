@@ -8899,6 +8899,117 @@ export const copiarScript = `
  * insere no topo com realce. A contagem da tela sobe um, o toast confirma e
  * os parâmetros saem do endereço — recarregar não cria de novo.
  */
+/* A PERGUNTA VAI E VOLTA (01/12/2026, variante Pergunta e resposta da
+ * ADR-096). O resultado mostrava sempre os mesmos chips, fosse qual fosse o
+ * filtro, e "Alterar filtros" voltava à tela de filtros zerada: a pessoa
+ * refazia a pergunta inteira para mudar um campo.
+ *
+ * Na tela de filtros, o primário com data-leva-filtros leva, na URL, os
+ * chips (rótulo: valor) e os valores de cada campo pelo id. O rótulo do chip
+ * é data-chip do campo ou o rótulo dele; dois campos com o mesmo data-chip
+ * viram um chip só, "de a até". "Todos"/"Todas" e vazio não viram chip.
+ * No resultado, .ucam-viewbar__chips é refeito e o link data-volta-filtros
+ * leva os valores de volta; a tela de filtros os repõe ao abrir. */
+export const filtrosLevaScript = `
+(function () {
+  function rotulo(c) {
+    if (c.getAttribute('data-chip')) return c.getAttribute('data-chip');
+    var l = c.id && document.querySelector('label[for="' + c.id + '"]');
+    return l ? l.textContent.replace(/\\*/g, '').replace(/\\s+/g, ' ').trim() : '';
+  }
+  function texto(c) {
+    if (c.hasAttribute('data-listbox')) return c.getAttribute('data-vazio') === 'true' ? '' : c.textContent.trim();
+    if (c.tagName === 'SELECT') return c.value === '' ? '' : (c.options[c.selectedIndex] || {}).text || '';
+    return c.value.trim();
+  }
+  function campos(raiz) {
+    return Array.prototype.filter.call(raiz.querySelectorAll('button[data-listbox][id], select[id], input[id], textarea[id]'), function (c) {
+      if (c.hasAttribute('data-listbox')) return true;
+      return c.type !== 'hidden' && c.type !== 'checkbox' && c.type !== 'radio' && c.type !== 'button' && c.type !== 'submit';
+    });
+  }
+  function raizDosFiltros() {
+    return document.querySelector('.ucam-corpo form') || document.querySelector('.ucam-corpo') || document;
+  }
+  function comQuery(href, q) {
+    var i = href.indexOf('#') === 0 ? -1 : href.indexOf('?');
+    var base = i < 0 ? href : href.slice(0, i);
+    return base + (base.indexOf('#') === 0 ? (base.indexOf('?') < 0 ? '?' : '&') : '?') + q.toString();
+  }
+
+  document.addEventListener('click', function (e) {
+    var ida = e.target.closest && e.target.closest('a[data-leva-filtros]');
+    if (ida) {
+      var ordem = [], chips = {}, valores = {};
+      campos(raizDosFiltros()).forEach(function (c) {
+        var v = texto(c);
+        valores[c.id] = c.hasAttribute('data-listbox')
+          ? Array.prototype.indexOf.call(document.querySelectorAll('#' + c.id + '-lb [role=option]'), document.querySelector('#' + c.id + '-lb [aria-selected=true]'))
+          : c.tagName === 'SELECT' ? c.selectedIndex : c.value;
+        if (!v || /^tod[oa]s$/i.test(v)) return;
+        var r = rotulo(c);
+        if (!r) return;
+        if (!(r in chips)) { ordem.push(r); chips[r] = []; }
+        chips[r].push(v);
+      });
+      var q = new URLSearchParams();
+      q.set('chips', JSON.stringify(ordem.map(function (r) { return r + ': ' + chips[r].join(' a '); })));
+      q.set('f', JSON.stringify(valores));
+      e.preventDefault();
+      location.href = comQuery(ida.getAttribute('href'), q);
+      return;
+    }
+    var volta = e.target.closest && e.target.closest('a[data-volta-filtros]');
+    if (volta) {
+      var f = new URLSearchParams(location.search).get('f');
+      if (!f) return;
+      var q2 = new URLSearchParams();
+      q2.set('f', f);
+      e.preventDefault();
+      location.href = comQuery(volta.getAttribute('href'), q2);
+    }
+  }, true);
+
+  function roda() {
+    var q = new URLSearchParams(location.search);
+    var chips = q.get('chips');
+    var caixa = document.querySelector('.ucam-viewbar__chips');
+    if (chips && caixa) {
+      try {
+        var lista = JSON.parse(chips);
+        caixa.textContent = '';
+        lista.forEach(function (t) {
+          var s = document.createElement('span');
+          s.className = 'ucam-chip';
+          s.textContent = t;
+          caixa.appendChild(s);
+        });
+      } catch (err) {}
+    }
+    var f = q.get('f');
+    if (!f || !document.querySelector('a[data-leva-filtros]')) return;
+    var valores = {};
+    try { valores = JSON.parse(f); } catch (err) { return; }
+    Object.keys(valores).forEach(function (id) {
+      var c = document.getElementById(id);
+      if (!c) return;
+      var v = valores[id];
+      if (c.hasAttribute('data-listbox')) {
+        var ops = document.querySelectorAll('#' + id + '-lb [role=option]');
+        if (!ops[v]) return;
+        Array.prototype.forEach.call(ops, function (o, i) { o.setAttribute('aria-selected', i === v ? 'true' : 'false'); });
+        c.textContent = ops[v].textContent;
+        if (ops[v].hasAttribute('data-valor')) c.setAttribute('data-valor', ops[v].getAttribute('data-valor'));
+        c.removeAttribute('data-vazio');
+      } else if (c.tagName === 'SELECT') c.selectedIndex = v;
+      else c.value = v;
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', roda);
+  else roda();
+})();
+`;
+
 export const criadoScript = `
 (function () {
   function roda() {

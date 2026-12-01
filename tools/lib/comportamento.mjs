@@ -61,7 +61,7 @@ export const COMPONENTE = [
 ];
 
 /** Só a tela de referência: montam o fixture, não um componente. */
-export const REFERENCIA = ['grupoMenuScript', 'criadoScript', 'periodoScript', 'diaScript', 'estadosDaListaScript', 'sessaoScript'];
+export const REFERENCIA = ['grupoMenuScript', 'criadoScript', 'periodoScript', 'diaScript', 'estadosDaListaScript', 'sessaoScript', 'filtrosLevaScript'];
 
 export function classificar() {
   const exportados = Object.keys(shell).filter((k) => /Script$/.test(k));
