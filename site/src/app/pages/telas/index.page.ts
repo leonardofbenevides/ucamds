@@ -17,6 +17,13 @@ import { PageHeaderComponent } from '../../docs/page-header.component';
  * O cartão não carrega miniatura nem texto corrido: sem iframe aqui, a página
  * abre leve, e o que ele mostra é só o que decide qual abrir: o nome do
  * sistema e quantas telas há. A descrição mora em /telas/<projeto>.
+ *
+ * 01/12/2026 ("essa tela podia melhorar"): a ordem era a da spec, sem lógica
+ * para quem procura, a família se repetia em todo cartão e o 13º sobrava
+ * sozinho na última fileira. Agora a FAMÍLIA é o rótulo da seção, em cinza, e
+ * os sistemas vêm em ordem alfabética dentro dela. As famílias maiores
+ * primeiro; as de um sistema só dividem a fileira, para a página não virar uma
+ * escada de cartões solitários.
  */
 
 @Component({
@@ -35,43 +42,100 @@ import { PageHeaderComponent } from '../../docs/page-header.component';
       "
     />
 
-    <ul class="pastas" role="list">
-      @for (p of lista; track p.id) {
-        <li>
-          <!-- 19/11/2026 ("isso n está legal, mude essas pastas, faça só um card
-               msm"): a pasta desenhada saiu. Um cartão plano: ícone do sistema,
-               nome, quantas telas e a seta de destino. -->
-          <a class="cartao" [routerLink]="'/telas/' + p.id">
-            <!-- 19/11/2026 ("aqui dava pra melhorar"): o ícone volta ao
-                 ladrilho na cor do sistema (as subpaletas voltaram, ADR-090) e
-                 a família entra antes da contagem. -->
-            <span class="ucam-icon-tile cartao__ladrilho" [class]="'ucam-icon-tile--' + p.categoria" aria-hidden="true"
-              ><svg class="ic"><use [attr.href]="'#i-' + p.icone" /></svg
-            ></span>
-            <span class="cartao__texto">
-              <strong class="cartao__nome">{{ p.nome }}</strong>
-              <span class="cartao__conta">{{ familia(p.categoria) }} · {{ p.templates.length }} {{ p.templates.length === 1 ? 'tela' : 'telas' }}</span>
-            </span>
-            <svg class="ic cartao__seta" aria-hidden="true"><use href="#i-chevronRight" /></svg>
-          </a>
-        </li>
-      }
-    </ul>
+    <div class="familias">
+      <div class="familias__grade">
+        @for (f of familias; track f.id) {
+          <section class="familia" [style.--n]="f.sistemas.length" [attr.aria-labelledby]="'fam-' + f.id">
+            <h2 class="familia__nome" [id]="'fam-' + f.id">{{ f.nome }}</h2>
+            <ul class="familia__lista" role="list">
+              @for (p of f.sistemas; track p.id) {
+                <li>
+                  <!-- Cartão plano: ícone do sistema no ladrilho da cor dele,
+                       nome, quantas telas e a seta de destino. -->
+                  <a class="cartao" [routerLink]="'/telas/' + p.id">
+                    <span class="ucam-icon-tile cartao__ladrilho" [class]="'ucam-icon-tile--' + p.categoria" aria-hidden="true"
+                      ><svg class="ic"><use [attr.href]="'#i-' + p.icone" /></svg
+                    ></span>
+                    <span class="cartao__texto">
+                      <strong class="cartao__nome">{{ p.nome }}</strong>
+                      <span class="cartao__conta">{{ p.templates.length }} {{ p.templates.length === 1 ? 'tela' : 'telas' }}</span>
+                    </span>
+                    <svg class="ic cartao__seta" aria-hidden="true"><use href="#i-chevronRight" /></svg>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    </div>
   `,
   styles: `
-    .pastas {
+    /* O contêiner pergunta a largura (ADR-028); a grade mora um nível abaixo,
+       porque o contêiner não pode medir a si mesmo. */
+    .familias {
+      container-type: inline-size;
+    }
+
+    /* ESTREITO: cada família é um bloco, rótulo em cima e cartões embaixo. */
+    .familias__grade {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+    .familia {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 0;
+    }
+    /* Rótulo cinza, caixa baixa: hierarquia pela escala de cinza, a cor fica
+       no ladrilho. */
+    .familia__nome {
+      margin: 0;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--ucam-color-text-secondary);
+    }
+    .familia__lista {
       display: grid;
       gap: var(--ucam-space-stack-md);
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-      /* Toda fileira com a mesma altura: o nome de três linhas da terceira
-         fileira a deixava mais alta que as outras ("pq n tem a mesma altura"). */
-      grid-auto-rows: 1fr;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
       margin: 0;
       padding: 0;
       list-style: none;
     }
-    .pastas > li {
+    .familia__lista > li {
       display: flex;
+    }
+
+    /* LARGO: três trilhas, e cada família ocupa quantas tem. A seção é
+       subgrade nas duas direções: as colunas alinham com as da página, e o
+       rótulo e os cartões de famílias vizinhas na mesma fileira caem na mesma
+       altura. */
+    @container (min-width: 52rem) {
+      .familias__grade {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: var(--ucam-space-stack-md);
+        row-gap: 1.75rem;
+      }
+      .familia {
+        display: grid;
+        grid-column: span min(var(--n), 3);
+        grid-row: span 2;
+        grid-template-columns: subgrid;
+        grid-template-rows: subgrid;
+        row-gap: 0.5rem;
+      }
+      .familia__nome,
+      .familia__lista {
+        grid-column: 1 / -1;
+      }
+      .familia__lista {
+        grid-template-columns: subgrid;
+      }
     }
 
     /* O CARTÃO PLANO (ADR-019): filete, sem sombra, sem fundo cinza. O nome em
@@ -82,7 +146,7 @@ import { PageHeaderComponent } from '../../docs/page-header.component';
       flex: 1;
       align-items: center;
       gap: var(--ucam-space-inline-md, 0.75rem);
-      padding: 1rem 1.125rem;
+      padding: 0.875rem 1rem;
       border: 1px solid var(--ucam-color-border-default);
       border-radius: var(--ucam-radius-lg, 0.75rem);
       background: var(--ucam-color-surface-default);
@@ -106,8 +170,7 @@ import { PageHeaderComponent } from '../../docs/page-header.component';
       gap: 0.125rem;
       min-inline-size: 0;
     }
-    /* Duas linhas no máximo: "Gestão de Relacionamento com o Cliente" ia a
-       três. O nome inteiro continua no texto e no destino. */
+    /* Duas linhas no máximo; o nome inteiro continua no texto e no destino. */
     .cartao__nome {
       display: -webkit-box;
       -webkit-box-orient: vertical;
@@ -142,7 +205,6 @@ import { PageHeaderComponent } from '../../docs/page-header.component';
   `,
 })
 export default class TelasPage {
-  protected readonly lista = telas;
   protected readonly total = meta.telas;
   protected readonly projetos = meta.projetos;
 
@@ -156,7 +218,20 @@ export default class TelasPage {
     comunicacao: 'Comunicação',
     acervo: 'Acervo',
   };
-  protected familia(c: string): string {
-    return TelasPage.FAMILIAS[c] ?? c;
+
+  /** Famílias com mais sistemas primeiro; no empate, e dentro de cada uma, por nome. */
+  protected readonly familias = TelasPage.agrupa();
+
+  private static agrupa() {
+    const porNome = (a: string, b: string) => a.localeCompare(b, 'pt-BR');
+    const mapa = new Map<string, typeof telas>();
+    for (const p of telas) mapa.set(p.categoria, [...(mapa.get(p.categoria) ?? []), p]);
+    return [...mapa]
+      .map(([id, sistemas]) => ({
+        id,
+        nome: TelasPage.FAMILIAS[id] ?? id,
+        sistemas: [...sistemas].sort((a, b) => porNome(a.nome, b.nome)),
+      }))
+      .sort((a, b) => b.sistemas.length - a.sistemas.length || porNome(a.nome, b.nome));
   }
 }
