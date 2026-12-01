@@ -22,6 +22,7 @@
     "icons": "node tools/build-icons.mjs",
     "dev": "pnpm --dir site dev",
     "telas": "node tools/build-templates.mjs && node tools/cena-login.mjs --capa",
+    "capas": "node tools/capas-telas.mjs",
     "fonts": "node tools/build-fonts.mjs",
     "elements": "pnpm --filter @ucamds/elements build",
     "prova": "node elements/prova.mjs",
