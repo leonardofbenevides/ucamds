@@ -2917,7 +2917,9 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
     display: flex;
     align-items: center;
     gap: var(--ucam-space-inline-sm);
-    padding-block-end: var(--ucam-space-inset-sm);
+    /* Recuo dos dois lados (01/12/2026, "mobile tem muitos pontos"): o rótulo
+     * encostava na moldura e o select passava por cima da borda direita. */
+    padding: var(--ucam-space-inset-sm) var(--ucam-space-inset-md);
     border-block-end: 1px solid var(--ucam-color-border-subtle);
   }
   .ucam-table__ordenar-rotulo {
@@ -2954,10 +2956,18 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
     column-gap: var(--ucam-space-inline-sm);
     row-gap: var(--ucam-space-inline-xs);
     align-items: start;
-    padding-block: var(--ucam-space-inset-sm);
+    /* Recuo lateral: a moldura (o invólucro, ou o .ucam-card em volta dele)
+     * continua desenhada no modo cartão, e a caixa de seleção encostava nela. */
+    padding: var(--ucam-space-inset-sm) var(--ucam-space-inset-md);
     border-block-end: 1px solid var(--ucam-color-border-subtle);
     background-image: none;
   }
+  .ucam-table tbody tr:last-child { border-block-end: 0; }
+  /* As AÇÕES moram só na primeira linha (grid-row: 1). Os campos abaixo
+   * dela iam até a coluna 2 e a coluna 3 — a das ações — sobrava vazia em
+   * todas as outras: 72px a menos para cada valor, que quebrava em
+   * "Atendimento ao / aluno" com metade da largura livre. */
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(:nth-child(1 of :not(.td--selecao))) { grid-column: 2 / -1; }
   .ucam-table tbody tr > :is(th, td) {
     display: block;
     grid-column: 2;
@@ -7508,6 +7518,13 @@ ${abaixo('respiro-completo')} {
  * referências (Repliq "Main", Attio "Collections"): 12px contra 13, peso de
  * rótulo e tinta secundária. Caixa alta derruba a velocidade de leitura e,
  * com tracking, lia como o cabeçalho de tabela que o sistema já tirou. */
+/* Sem achado na busca do menu: uma linha, no recuo do título de grupo. */
+.ucam-nav__vazio {
+  margin: 0;
+  padding: var(--ucam-space-inset-sm) calc(var(--ucam-space-inset-sm) + 1px);
+  color: var(--ucam-color-text-secondary);
+  font-size: var(--ucam-typography-body-sm-font-size);
+}
 .ucam-nav__group-title {
   margin: 0 0 var(--ucam-space-inline-xs);
   /* +1px: o item tem borda transparente de 1px e o título não; sem o ajuste o
@@ -11098,9 +11115,15 @@ ${contentorAbaixo('indicadores-empilhados', 'indicadores')} {
    * escolhia registros. */
   margin-block-start: var(--ucam-space-stack-md);
   padding: var(--ucam-space-inset-sm) var(--ucam-space-inset-md);
-  background: var(--ucam-color-surface-inverse);
-  color: var(--ucam-color-text-on-action);
-  border-radius: var(--ucam-radius-pill);
+  /* BRANCA E FLUTUANTE (01/12/2026: "pode deixar a snackbar branca flutuante
+   * com um box-shadow mínimo e mais quadrada"). Era uma pílula de tinta
+   * invertida: pesava mais que a tabela que ela serve. Agora é uma superfície
+   * como o cartão (fundo, filete, canto de 8px) que só se descola pela sombra
+   * curta do sticky. */
+  background: var(--ucam-color-surface-default);
+  color: var(--ucam-color-text-primary);
+  border: 1px solid var(--ucam-color-border-subtle);
+  border-radius: var(--ucam-radius-surface);
   box-shadow: var(--ucam-elevation-sticky);
   font-size: var(--ucam-typography-body-sm-font-size);
 }
@@ -11151,8 +11174,10 @@ ${contentorAbaixo('indicadores-empilhados', 'indicadores')} {
  * funciona nos dois temas sem uma segunda declaração, porque quando o fundo
  * inverte a tinta inverte junto. */
 .ucam-lote__acao:hover {
-  background: color-mix(in srgb, currentColor 16%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
 }
+/* Na barra branca o verbo é a única cor: a da ação, como um botão fantasma. */
+.ucam-lote .ucam-lote__acao { color: var(--ucam-color-action-primary-default); }
 
 /* O último é a saída, e saída não compete com ação: sem peso, e separado por
  * um fio da mesma tinta diluída. */
@@ -11165,11 +11190,11 @@ ${contentorAbaixo('indicadores-empilhados', 'indicadores')} {
   align-items: center;
   min-block-size: var(--ucam-size-icon-lg);
   padding-inline-start: var(--ucam-space-inline-md);
-  border-inline-start: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-inline-start: 1px solid var(--ucam-color-border-subtle);
   border-block: 0;
   border-inline-end: 0;
   background: transparent;
-  color: inherit;
+  color: var(--ucam-color-text-secondary);
   font: inherit;
   cursor: pointer;
   text-decoration: underline;
@@ -14905,6 +14930,10 @@ ${abaixo('nav-fixa')} {
   .ucam-viewbar__fileira:not(.ucam-viewbar__fileira--filtros, .ucam-viewbar__fileira--trilha) {
     padding-block-end: var(--ucam-space-inline-sm);
   }
+  /* O título não encosta na faixa (01/12/2026): quebrada em linhas, a fileira
+   * do título perde os 56px de altura que a centravam, e "Usuários" ficava a
+   * 14px da faixa roxa. */
+  .ucam-viewbar__fileira:has(> .ucam-viewbar__titulo) { padding-block-start: var(--ucam-space-inset-sm); }
   /* O grupo de ações também quebra por dentro. Com flex: none ele media a
    * soma de ordenação, filtros e ⋮, e a 390px o ⋮ passava 4px da borda. */
   .ucam-viewbar__acoes { flex-shrink: 1; flex-wrap: wrap; min-inline-size: 0; }

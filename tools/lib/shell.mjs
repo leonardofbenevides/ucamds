@@ -6189,6 +6189,78 @@ ${FN_ANUNCIA}
     );
   });
 
+  /* BUSCA NO MENU (01/12/2026: "kd", com "tranca" digitado e o menu
+   * inteiro na tela). O campo existia em toda tela com navegação e nenhum
+   * script o ouvia; a sonda de mortos clica, não digita, e não o via. Filtra
+   * pelo nome sem acento nem caixa; o nome do grupo ou do ramo que bate
+   * mostra tudo dele; o ramo com achado abre e volta como estava quando a
+   * busca se apaga. Enter vai ao primeiro achado, Esc limpa. */
+  function semAcento(t) { return (t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim(); }
+  function filtraMenu(campo) {
+    var nav = campo.closest('.ucam-nav');
+    if (!nav) return;
+    var q = semAcento(campo.value);
+    var tem = function (el) { return !q || semAcento(el.textContent).indexOf(q) >= 0; };
+    var achados = 0;
+    Array.prototype.forEach.call(nav.querySelectorAll('.ucam-nav__group'), function (g) {
+      var tituloG = g.querySelector('.ucam-nav__group-title');
+      var grupoTodo = !!q && !!tituloG && tem(tituloG);
+      var algum = false;
+      Array.prototype.forEach.call(g.querySelectorAll(':scope > a.ucam-nav__item'), function (a) {
+        var ok = grupoTodo || tem(a);
+        a.hidden = !ok;
+        if (ok) { algum = true; achados++; }
+      });
+      Array.prototype.forEach.call(g.querySelectorAll('.ucam-nav__branch'), function (b) {
+        var ramo = b.querySelector('[data-ramo]');
+        var sub = b.querySelector('.ucam-nav__sub');
+        if (!ramo || !sub) return;
+        var ramoTodo = grupoTodo || (!!q && tem(ramo));
+        var vis = 0;
+        Array.prototype.forEach.call(sub.querySelectorAll('a.ucam-nav__subitem'), function (a) {
+          var ok = ramoTodo || tem(a);
+          a.hidden = !ok;
+          if (ok) vis++;
+        });
+        b.hidden = !!q && !vis;
+        if (q) {
+          if (!b.hasAttribute('data-ramo-antes')) b.setAttribute('data-ramo-antes', ramo.getAttribute('aria-expanded') || 'false');
+          if (vis) { ramo.setAttribute('aria-expanded', 'true'); sub.hidden = false; }
+        } else if (b.hasAttribute('data-ramo-antes')) {
+          var antes = b.getAttribute('data-ramo-antes') === 'true';
+          ramo.setAttribute('aria-expanded', String(antes));
+          sub.hidden = !antes;
+          b.removeAttribute('data-ramo-antes');
+        }
+        if (vis) { algum = true; achados += vis; }
+      });
+      g.hidden = !!q && !algum;
+    });
+    var aviso = nav.querySelector('.ucam-nav__vazio');
+    if (!aviso) {
+      aviso = document.createElement('p');
+      aviso.className = 'ucam-nav__vazio';
+      aviso.setAttribute('role', 'status');
+      var rolo = nav.querySelector('.ucam-nav__scroll');
+      if (rolo) rolo.insertBefore(aviso, rolo.firstChild);
+    }
+    aviso.textContent = q && !achados ? 'Nada no menu com “' + campo.value.trim() + '”.' : '';
+    aviso.hidden = !(q && !achados);
+  }
+  document.addEventListener('input', function (e) {
+    var campo = e.target.closest && e.target.closest('.ucam-nav__search input');
+    if (campo) filtraMenu(campo);
+  });
+  document.addEventListener('keydown', function (e) {
+    var campo = e.target.closest && e.target.closest('.ucam-nav__search input');
+    if (!campo) return;
+    if (e.key === 'Escape' && campo.value) { e.preventDefault(); campo.value = ''; filtraMenu(campo); }
+    if (e.key === 'Enter') {
+      var primeiro = Array.prototype.filter.call(campo.closest('.ucam-nav').querySelectorAll('.ucam-nav__scroll a.ucam-nav__item, .ucam-nav__scroll a.ucam-nav__subitem'), function (a) { return a.offsetParent; })[0];
+      if (primeiro) { e.preventDefault(); primeiro.click(); }
+    }
+  });
+
   /* O RECORTE POR SELECT (01/12/2026, tela-modelo de Análise): o Polo da
    * Captação filtrava a tabela e deixava os indicadores dizendo "em 4 polos".
    * O select (que vira listbox) aponta o bloco que reconsulta por
