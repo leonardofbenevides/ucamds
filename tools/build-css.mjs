@@ -1011,6 +1011,13 @@ ${abaixo('controle-deitado')} {
   margin-block-start: 0;
   min-inline-size: 0;
 }
+/* SEM APOIO NA GRADE INTEIRA, DUAS FAIXAS (02/12/2026). Com o corte dos
+ * textos de apoio, muita grade ficou sem nenhum: a terceira faixa vazia
+ * guardava o vão de 8px antes dela, e o cartão saía mais alto que o mesmo
+ * formulário no Trilho B (paridade de protocolo/natureza-form em 3,8%). Só
+ * quando NENHUM campo tem terceiro filho: misturar span 2 e span 3 na mesma
+ * grade desencontra as faixas de rótulo e controle das fileiras seguintes. */
+.ucam-form-grid:not(:has(> .ucam-field > :nth-child(3), > .ucam-form-row)) > .ucam-field { grid-row: span 2; }
 /* Na grade o controle preenche a trilha (ela já tem no máximo 30rem); quem
  * declara a medida do dado (--cpf, --data, --valor...) guarda a sua. */
 .ucam-form-grid > .ucam-field:not([class*="ucam-field--"]) > :is(.ucam-input, .ucam-select, .ucam-select-wrap, .ucam-input-group, [data-listbox]),

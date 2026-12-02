@@ -114,13 +114,11 @@ const ANEXOS = ['Prova corrigida', 'Requerimento assinado', 'Atestado ou comprov
               <ucam-text-field
                 label="Descrição"
                 required
-                hint="Gravada em maiúsculas. É o que o requerente lê na lista de naturezas."
                 [(value)]="descricao"
               />
               <ucam-select
                 label="Quem abre"
                 required
-                hint="Separa o pedido do aluno do pedido interno."
                 [options]="quemAbre"
                 [(value)]="abre"
               />
@@ -133,7 +131,6 @@ const ANEXOS = ['Prova corrigida', 'Requerimento assinado', 'Atestado ou comprov
 
           @if (aba() === 'tipos') {
             <div [id]="abas.idPainel('tipos')" role="tabpanel" [attr.aria-labelledby]="abas.idAba('tipos')" class="ucam-stack ucam-stack--sm">
-              <p class="ucam-section__hint">O tipo é o que o requerente escolhe. Cada um tem nível, prazo em dias corridos, destino e anexos exigidos.</p>
               <ucam-data-table
                 caption="Tipos desta natureza, com nível, prazo em dias corridos, setor de destino e anexos exigidos."
                 density="compact"
@@ -151,7 +148,7 @@ const ANEXOS = ['Prova corrigida', 'Requerimento assinado', 'Atestado ou comprov
           }
           @if (aba() === 'destinos') {
             <div [id]="abas.idPainel('destinos')" role="tabpanel" [attr.aria-labelledby]="abas.idAba('destinos')" class="ucam-stack ucam-stack--sm">
-              <p class="ucam-section__hint">Vale para os tipos sem destino próprio. Unidade sem destino recusa a abertura desta natureza no balcão.</p>
+              <p class="ucam-section__hint">Unidade sem destino recusa a abertura desta natureza.</p>
               <div class="ucam-card">
                 <div class="ucam-form-grid">
                   @for (u of unidades; track u.id) {
@@ -163,7 +160,7 @@ const ANEXOS = ['Prova corrigida', 'Requerimento assinado', 'Atestado ou comprov
           }
           @if (aba() === 'anexos') {
             <div [id]="abas.idPainel('anexos')" role="tabpanel" [attr.aria-labelledby]="abas.idAba('anexos')" class="ucam-stack ucam-stack--sm">
-              <p class="ucam-section__hint">Um catálogo só, para todas as naturezas. Renomear muda o que o requerente lê em todos os tipos que exigem o documento.</p>
+              <p class="ucam-section__hint">Renomear muda o texto em todos os tipos que exigem o documento.</p>
               <ucam-data-table
                 caption="Tipos de anexo que os tipos de requerimento podem exigir."
                 density="compact"
@@ -181,10 +178,10 @@ const ANEXOS = ['Prova corrigida', 'Requerimento assinado', 'Atestado ou comprov
 
       <ucam-dialog title="Adicionar tipo" [(open)]="dialogoTipo">
         <div class="ucam-stack">
-          <ucam-text-field label="Nome do tipo" required hint="Gravado em maiúsculas. É o que o requerente escolhe ao abrir." [(value)]="novoNome" />
-          <ucam-select label="Nível" hint="Só integrantes do setor com este nível ou acima veem os pedidos deste tipo." [options]="niveis" [(value)]="novoNivel" />
-          <ucam-text-field label="Prazo, em dias corridos" type="number" hint="Conta da abertura, com fim de semana e feriado. Em branco, o tipo não tem prazo e nunca atrasa." [(value)]="novoPrazo" />
-          <ucam-select label="Setor de destino" hint="Com um setor aqui, todo pedido deste tipo vai direto para ele, em qualquer unidade, na frente do destino da natureza." [options]="destinos" [(value)]="novoDestino" />
+          <ucam-text-field label="Nome do tipo" required [(value)]="novoNome" />
+          <ucam-select label="Nível" hint="Quem tem este nível ou acima vê os pedidos." [options]="niveis" [(value)]="novoNivel" />
+          <ucam-text-field label="Prazo, em dias corridos" type="number" hint="Em branco, o tipo não tem prazo." [(value)]="novoPrazo" />
+          <ucam-select label="Setor de destino" hint="Todo pedido deste tipo vai para este setor, em qualquer unidade." [options]="destinos" [(value)]="novoDestino" />
           <fieldset class="ucam-field">
             <legend class="ucam-field__label">Anexos exigidos</legend>
             <div class="ucam-cluster ucam-cluster--md">
@@ -192,7 +189,6 @@ const ANEXOS = ['Prova corrigida', 'Requerimento assinado', 'Atestado ou comprov
                 <ucam-checkbox [label]="a" [checked]="novoDocs()[i]" (checkedChange)="marcarDoc(i, $event)" />
               }
             </div>
-            <span class="ucam-field__hint">A abertura é recusada se vierem menos arquivos do que os anexos marcados.</span>
           </fieldset>
         </div>
         <footer ucamDialogAcoes>
