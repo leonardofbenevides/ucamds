@@ -9098,6 +9098,7 @@ export const filtrosLevaScript = `
       if (ops[v].hasAttribute('data-valor')) c.setAttribute('data-valor', ops[v].getAttribute('data-valor'));
       c.removeAttribute('data-vazio');
     } else if (c.tagName === 'SELECT') c.selectedIndex = v;
+    else if (c.type === 'checkbox') c.checked = !!v;
     else c.value = v;
   }
   function esquece(c) { try { sessionStorage.removeItem(chaveLembra(c)); } catch (err) {} }
@@ -9134,6 +9135,27 @@ export const filtrosLevaScript = `
         if (!r) return;
         if (!(r in chips)) { ordem.push(r); chips[r] = []; }
         chips[r].push(v);
+      });
+      /* GRUPO DE CAIXAS (03/12/2026, Tipo de curso do SigFin): o chip diz o
+       * que foi marcado, com o nome do grupo pela legenda; tudo marcado é
+       * "todos" e não vira chip. A volta marca de novo cada caixa pelo id. */
+      Array.prototype.forEach.call(raizDosFiltros().querySelectorAll('fieldset'), function (fs) {
+        var caixas = fs.querySelectorAll('input[type=checkbox][id]');
+        if (!caixas.length) return;
+        var marcadas = [];
+        Array.prototype.forEach.call(caixas, function (c) {
+          valores[c.id] = c.checked;
+          if (!c.checked) return;
+          var l = document.querySelector('label[for="' + c.id + '"]');
+          var tt = l && (l.querySelector('.ucam-choice-card__titulo, .ucam-check__label') || l);
+          if (tt) marcadas.push(tt.textContent.replace(/\\s+/g, ' ').trim());
+        });
+        if (!marcadas.length || marcadas.length === caixas.length) return;
+        var lg = fs.querySelector('legend');
+        var r = fs.getAttribute('data-chip') || (lg && lg.firstChild ? lg.firstChild.textContent.replace(/\\*/g, '').trim() : '');
+        if (!r) return;
+        ordem.push(r);
+        chips[r] = [marcadas.join(', ')];
       });
       var q = new URLSearchParams();
       q.set('chips', JSON.stringify(ordem.map(function (r) { return r + ': ' + chips[r].join(' a '); })));
