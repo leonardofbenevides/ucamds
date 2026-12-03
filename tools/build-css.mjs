@@ -15296,6 +15296,21 @@ ${abaixo('nav-fixa')} {
 .ucam-viewbar__fileira:has(> .ucam-tabs) > .ucam-viewbar__acoes { margin-block-start: var(--ucam-space-inline-xs); }
 .ucam-viewbar__fileira:has(> .ucam-tabs) > .ucam-tabs { align-self: flex-end; }
 
+/* O FILTRO DE SITUAÇÃO SOBE PARA A FILEIRA DO TÍTULO (03/12/2026, Matrícula
+ * de extensão: "o espaço que tem"). Numa fileira própria, o segmented deixava
+ * dois terços da barra vazios à direita do título e custava 44px de altura em
+ * toda tela larga. Agora ele mora depois da folga: cabendo, assenta na ponta
+ * direita da linha do título; não cabendo, a fileira quebra e ele desce
+ * inteiro, na prumada do título. Quebrar, e não apertar: a meta cede por
+ * reticências e o título não cede, então sem a quebra a 1280px era a meta
+ * que sumia para o filtro caber. O recuo de cima e de baixo é o respiro da
+ * linha que desce: sem ele o segmented encostava no fio que fecha a barra. */
+.ucam-viewbar__fileira:has(> .ucam-viewbar__titulo):has(> .ucam-segmented) {
+  flex-wrap: wrap;
+  row-gap: var(--ucam-space-stack-sm);
+  padding-block: var(--ucam-space-inline-sm);
+}
+
 /* A FILEIRA DE FILTROS não quebra para pôr o botão sozinho numa terceira
  * linha (Inadimplência, 18/11/2026: "sem respiro, mal diagramado"): os chips
  * quebram por dentro e "Alterar filtros" fica na ponta da primeira linha. */
