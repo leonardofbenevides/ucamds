@@ -201,6 +201,12 @@ export function renderShell(cfg = {}, conteudo = '') {
     inicio = null,
     /* Destino de "Meus dados", no menu da conta. Idem. */
     perfil = null,
+    /* Destino de "Manual de uso", no menu da conta (02/12/2026): a página do
+     * guia do sistema, aberta na seção da tela atual. Sem destino o item não
+     * sai — um manual que não abre é pior que nenhum. `manualAtivo` marca o
+     * item quando a página aberta É o manual. */
+    manual = null,
+    manualAtivo = false,
     /* NOTIFICAÇÕES: número de não lidas, ou null para não emitir o sino.
      *
      * É número e não booleano porque sino sem contagem obriga a abrir para
@@ -598,6 +604,7 @@ export function renderShell(cfg = {}, conteudo = '') {
     '</span></div>' +
     '<div class="ucam-menu__sep" role="separator"></div>' +
     itemMenu({ rotulo: 'Meus dados', href: perfil }, ic('user')) +
+    (manual ? itemMenu({ rotulo: 'Manual de uso', href: manual, ativo: manualAtivo }, ic('bookOpen')) : '') +
     '<div class="ucam-menu__sep" role="separator"></div>' +
     // O TEMA mora na conta porque é preferência de quem usa, não da tela. Três
     // escolhas, e não um interruptor: quem quer que a tela acompanhe o
@@ -1385,7 +1392,8 @@ export function indiceDeDestinos(projetos = []) {
       const alvo = t.shell?.navAtivo;
       if (alvo && !porNav[alvo]) porNav[alvo] = arquivo(t);
     }
-    porId[p.id] = { porNav, porTela };
+    // O manual de uso do projeto (build-templates, a partir de spec/guias/).
+    porId[p.id] = { porNav, porTela, manual: `${p.id}-manual.html` };
   }
 
   /* O CONTEÚDO da tela também navega, e escreve a rota do SITE.
@@ -1423,6 +1431,12 @@ export function shellDaTela(projeto = {}, template = {}, destinos = {}) {
   const base = projeto.shell ?? {};
   const tela = template.shell ?? {};
   const ativo = tela.navAtivo ?? null;
+
+  const manualHref = destinos.manual
+    ? template.id === 'manual'
+      ? destinos.manual
+      : `${destinos.manual}#tela-${template.id}`
+    : null;
 
   // O ÍNDICE DE DESTINOS, montado por build-templates.mjs — que é o único
   // lugar que conhece as onze telas ao mesmo tempo.
@@ -1536,6 +1550,22 @@ export function shellDaTela(projeto = {}, template = {}, destinos = {}) {
     projetoId: projeto.id ?? null,
     logo: projeto.lockup === true,
     perfil: porNav.perfil ?? null,
+    // Aberto na seção da tela de onde a pessoa veio; no próprio manual, ativo.
+    manual: manualHref,
+    manualAtivo: template.id === 'manual',
+    // A "Central de ajuda" do pé da lateral era item sem destino — morto ao
+    // lado de um manual que agora existe. Ela passa a ser o manual, com o
+    // mesmo nome do menu da conta: dois nomes para o mesmo lugar ensinam que
+    // são dois lugares.
+    ...(base.navRodape
+      ? {
+          navRodape: base.navRodape.map((i) =>
+            i.rotulo === 'Central de ajuda' && !i.href && manualHref
+              ? { ...i, rotulo: 'Manual de uso', icone: 'bookOpen', href: manualHref, ativo: template.id === 'manual' }
+              : i,
+          ),
+        }
+      : {}),
     ...tela,
     notificacoesItens,
     nav: tela.semNav ? [] : nav,

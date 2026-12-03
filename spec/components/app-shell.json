@@ -253,7 +253,7 @@
       "nome": "userMenuItems",
       "tipo": "UcamMenuItem[]",
       "default": "[]",
-      "descricao": "Itens da aplicação no menu da conta, acima do Sair — \"Meu perfil\", \"Preferências\". O Sair é do shell e é sempre o último; a escolha de um destes emite userMenuSelect."
+      "descricao": "Itens da aplicação no menu da conta, acima do Sair — \"Meus dados\" e \"Manual de uso\". O Sair é do shell e é sempre o último; a escolha de um destes emite userMenuSelect. Desde 02/12/2026 toda aplicação tem \"Manual de uso\" logo abaixo de \"Meus dados\", com o ícone bookOpen: ele abre o guia do sistema (spec/guias/<projeto>.json) na seção da tela atual (#tela-<id>). Nas telas de referência o guia vira t/<projeto>/manual.html, na mesma moldura; quando a navegação tem \"Central de ajuda\" no pé, ela passa a ser esse mesmo manual, com o mesmo nome."
     },
     {
       "nome": "notifications",

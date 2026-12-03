@@ -65,6 +65,7 @@ import {
 // A prova de mentira do Vestibular: fixture, fora de shell.mjs e do ucam-comportamento.js (ADR-057).
 import { provaScript } from './lib/prova-referencia.mjs';
 import { graficoScript } from './lib/grafico.mjs';
+import { lerGuias } from './lib/guias.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Dois destinos, um gerador. docs/t/ é o "abrir em nova aba" do site
@@ -137,11 +138,15 @@ const propagaConsultaScript = `
 (function () {
   var busca = location.search;
   if (!busca) return;
-  var alvos = document.querySelectorAll('a[href$=".html"]');
+  // A âncora fica DEPOIS da consulta: "Manual de uso" leva a manual.html#tela-x,
+  // e sem isto o manual abria fora do tema e da moldura de quem o chamou.
+  var alvos = document.querySelectorAll('a[href*=".html"]');
   for (var i = 0; i < alvos.length; i++) {
     var h = alvos[i].getAttribute('href');
     if (!h || h.charAt(0) === '#' || h.indexOf('?') > -1 || /^[a-z]+:/i.test(h)) continue;
-    alvos[i].setAttribute('href', h + busca);
+    var k = h.indexOf('#'), base = k < 0 ? h : h.slice(0, k);
+    if (!/\\.html$/.test(base)) continue;
+    alvos[i].setAttribute('href', base + busca + (k < 0 ? '' : h.slice(k)));
   }
 })();
 `.trim();
@@ -165,7 +170,9 @@ const { de: destinosDe, religaPreview } = indiceDeDestinos(projetos);
  *  - o link para outra tela, que era o nome do arquivo irmão, vira
  *    ../<projeto>/<tela>.html — vale também para o link entre projetos.
  * Só o nome que é de tela de verdade é reescrito: a lista vem da spec. */
-const PASTA_DA_TELA = new Map(projetos.flatMap((p) => p.templates.map((t) => [`${p.id}-${t.id}`, `${p.id}/${t.id}`])));
+const PASTA_DA_TELA = new Map(
+  projetos.flatMap((p) => [...p.templates.map((t) => [`${p.id}-${t.id}`, `${p.id}/${t.id}`]), [`${p.id}-manual`, `${p.id}/manual`]]),
+);
 const LINK_DE_TELA = new RegExp(
   `(?<![\\w/.-])(${[...PASTA_DA_TELA.keys()].sort((a, b) => b.length - a.length).join('|')})\\.html`,
   'g',
@@ -256,9 +263,83 @@ const LOGO_FAIXA = `url("data:image/svg+xml,${readFileSync(join(ROOT, 'site/src/
   .replace(/</g, '%3C')
   .replace(/>/g, '%3E')}")`;
 
+/* O MANUAL DE USO DE CADA APLICAÇÃO (02/12/2026: "cada uma das aplicações
+ * pode ter um manual de uso").
+ *
+ * O guia "Como usar" (spec/guias/) já existia para todas as telas, mas só a
+ * página do sistema no SITE o mostrava: quem estava DENTRO da aplicação não
+ * tinha por onde chegar a ele. Agora cada projeto ganha t/<projeto>/manual.html,
+ * na mesma moldura das telas, e o menu da conta leva a ele em "Manual de uso" —
+ * aberto na seção da tela de onde a pessoa veio (#tela-<id>).
+ *
+ * É uma página gerada, e não uma tela de templates.json: o texto vive no guia,
+ * que tem portão próprio (check-guias), e escrevê-lo duas vezes seria ter dois
+ * manuais que discordam. Por tarefa, como o guia: uma seção por tela, título à
+ * esquerda e passos à direita (seção lateral, ADR-055). */
+const guias = lerGuias(ROOT);
+const manualDe = (proj) => {
+  const g = guias[proj.id];
+  if (!g) return null;
+  const par = (rotulo, valor) =>
+    `<div class='ucam-descricao__par'><dt class='ucam-descricao__rotulo'>${esc(rotulo)}</dt><dd class='ucam-descricao__valor'>${esc(valor)}</dd></div>`;
+  const secoes = proj.templates
+    .filter((t) => g.telas?.[t.id])
+    .map((t) => {
+      const gt = g.telas[t.id];
+      const id = `tela-${t.id}`;
+      const tarefas = gt.tarefas
+        // Os passos na peça de etapas numeradas do DS (a mesma da Competência
+        // do SigFin): o <ol> cru trazia a margem e o recuo do navegador.
+        .map(
+          (tf) =>
+            `<div class='ucam-stack ucam-stack--sm'><h4 class='ucam-section__title'>${esc(tf.titulo)}</h4><ol class='ucam-list'>` +
+            tf.passos
+              .map(
+                (p, i) =>
+                  `<li class='ucam-list-item'><span class='ucam-list-item__numero' aria-hidden='true'>${i + 1}</span>` +
+                  `<span class='ucam-list-item__corpo'><span class='ucam-list-item__linha'><span>${esc(p)}</span></span></span></li>`,
+              )
+              .join('') +
+            '</ol></div>',
+        )
+        .join('');
+      const termos = [par('Quem usa', gt.quem), ...(gt.termos ?? []).map((x) => par(x.termo, x.significa))].join('');
+      const duvidas = gt.duvidas?.length
+        ? `<div class='ucam-stack ucam-stack--sm'><h4 class='ucam-section__title'>Dúvidas comuns</h4><dl class='ucam-descricao ucam-descricao--1'>${gt.duvidas.map((x) => par(x.pergunta, x.resposta)).join('')}</dl></div>`
+        : '';
+      return (
+        `<section class='ucam-section ucam-section--lateral' id='${id}' aria-labelledby='${id}-t'>` +
+        `<div class='ucam-stack ucam-stack--sm'><h3 class='ucam-section__title' id='${id}-t'>${esc(t.nome)}</h3>` +
+        `<p class='ucam-section__hint'>${esc(gt.objetivo)}</p>` +
+        `<a class='ucam-link' href='#/templates/${proj.id}/${t.id}'>Abrir a tela</a></div>` +
+        `<div class='ucam-card'><div class='ucam-stack'>${tarefas}` +
+        `<dl class='ucam-descricao ucam-descricao--1'>${termos}</dl>${duvidas}</div></div>` +
+        '</section>'
+      );
+    });
+  return {
+    id: 'manual',
+    manual: true,
+    nome: 'Manual de uso',
+    descricao: `Manual de uso do ${proj.nome}: para que serve, quem usa e como fazer cada tarefa, tela por tela.`,
+    shell: {},
+    preview:
+      "<div class='ucam-viewbar'><div class='ucam-viewbar__fileira'>" +
+      `<h2 class='ucam-viewbar__titulo'>Manual de uso</h2><span class='ucam-viewbar__meta'>${secoes.length} ${secoes.length === 1 ? 'tela' : 'telas'}</span>` +
+      '</div></div>' +
+      "<div class='ucam-corpo'>" +
+      "<section class='ucam-section ucam-section--lateral' aria-labelledby='manual-sistema'>" +
+      `<div><h3 class='ucam-section__title' id='manual-sistema'>${esc(proj.nome)}</h3></div>` +
+      `<div class='ucam-card'><dl class='ucam-descricao ucam-descricao--1'>${par('Para que serve', g.app.para_que)}${g.app.quem ? par('Quem usa', g.app.quem) : ''}</dl></div>` +
+      '</section>' +
+      secoes.join('') +
+      '</div>',
+  };
+};
+
 let n = 0;
 for (const proj of projetos) {
-  for (const t of proj.templates) {
+  for (const t of [...proj.templates, manualDe(proj)].filter(Boolean)) {
     // data-referencia (ADR-057): é o que liga, nos scripts, os tratadores que
     // fingem o servidor. A aplicação carrega os mesmos scripts por
     // dist/css/ucam-comportamento.js, sem o atributo — e neles o clique em
@@ -464,7 +545,11 @@ ${t.preview.includes('data-grafico') ? `<script src="echarts.min.js"></script>
     for (const d of DESTINOS) {
       const pasta = join(d.dir, proj.id);
       if (!existsSync(pasta)) mkdirSync(pasta, { recursive: true });
-      writeFileSync(join(pasta, `${t.id}.html`), aninha(html.replace('__DOC__', esc(d.doc(proj, t)))), 'utf8');
+      // O manual não tem página própria na documentação: o guia dele mora na
+      // página do sistema, seção "Como usar".
+      const doc = t.manual ? d.doc(proj, t).replace(/\/manual$/, '') : d.doc(proj, t);
+      writeFileSync(join(pasta, `${t.id}.html`), aninha(html.replace('__DOC__', esc(doc))), 'utf8');
+      if (t.manual) continue;
       // Em fonte/, e não ao lado: as sondas de scratchpad varrem as pastas de
       // t/ como "as telas", e um fragmento sem script passaria por tela morta.
       const pastaFonte = join(d.dir, 'fonte', proj.id);

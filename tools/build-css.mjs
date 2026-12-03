@@ -9811,6 +9811,22 @@ ${acima('duas-colunas')} {
 
 .ucam-check__label { font-size: var(--ucam-typography-body-sm-font-size); line-height: var(--ucam-size-icon-lg); }
 
+/* FIGURA ENTRE A CAIXA E O RÓTULO (02/12/2026): retrato ou iniciais de quem
+ * se marca, ícone do que se marca. A caixa vem primeiro, para a coluna de
+ * caixas seguir alinhada; a figura nunca encolhe e o ícone tem a medida da
+ * caixa, para assentar na primeira linha do rótulo como ela. Desabilitado, o
+ * ícone herda a tinta apagada junto com o texto. */
+.ucam-check > .ucam-avatar { flex: none; }
+.ucam-check > .ic {
+  flex: none;
+  inline-size: var(--ucam-size-icon-md);
+  block-size: var(--ucam-size-icon-md);
+  margin-block-start: calc((var(--ucam-size-icon-lg) - var(--ucam-size-icon-md)) / 2);
+  color: var(--ucam-color-text-secondary);
+}
+.ucam-check:has(input:disabled) > .ic { color: inherit; }
+.ucam-check:has(input:disabled) > .ucam-avatar { opacity: 0.5; }
+
 /* ------------------------------------------------------------- switch --- */
 /* Contrato: checkbox.json (limites). Efeito imediato, sem submissão —
  * substitui o par de botões SIM/NÃO do legado, que era ambíguo. */
@@ -14666,6 +14682,17 @@ ${acima('nav-fixa')} {
  * toda largura. Grudada em 0 ela ia por baixo da faixa assim que a página
  * rolava (visto a 375px em 24/09/2026 e a 1280px em 25/09). */
 .ucam-appbar ~ .ucam-main .ucam-viewbar { inset-block-start: var(--ucam-appbar-height); }
+
+/* A ÂNCORA NÃO PARA DEBAIXO DAS BARRAS (02/12/2026). "Manual de uso" abre o
+ * manual em #tela-<id>, e o navegador alinhava a seção ao topo da janela —
+ * atrás da faixa e da barra grudadas, com o título da seção escondido. A
+ * margem reserva as duas, com folga para a barra de uma fileira. */
+.ucam-main:has(.ucam-viewbar) .ucam-corpo [id]:target {
+  scroll-margin-block-start: 5.5rem;
+}
+.ucam-appbar ~ .ucam-main:has(.ucam-viewbar) .ucam-corpo [id]:target {
+  scroll-margin-block-start: calc(var(--ucam-appbar-height) + 5.5rem);
+}
 
 /* A fileira, e a medida que faz as três lerem como uma peça só. */
 .ucam-viewbar__fileira {
