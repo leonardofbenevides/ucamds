@@ -4243,6 +4243,22 @@ ${FN_ANUNCIA}
         c.setAttribute('data-vagas', String(restam));
         var v = c.closest('label').querySelector('[data-vagas-texto]');
         if (v) v.textContent = restam;
+        /* A barra de ocupação acompanha o número (02/12/2026): sobe a
+         * proporção, os atributos que o leitor de tela lê, e o tom passa
+         * a âmbar com 5 vagas ou menos e a vermelho quando zera. */
+        var barraA = c.closest('li') && c.closest('li').querySelector('[data-ocupacao]');
+        if (barraA) {
+          var maxA = Number(barraA.getAttribute('aria-valuemax')) || 1;
+          var ocupA = maxA - restam;
+          barraA.setAttribute('aria-valuenow', String(ocupA));
+          barraA.setAttribute('aria-valuetext', ocupA + ' de ' + maxA + ' vagas ocupadas');
+          var fillA = barraA.querySelector('.ucam-progress__fill');
+          if (fillA) {
+            fillA.style.setProperty('--ucam-progress-valor', Math.round(ocupA / maxA * 100) + '%');
+            fillA.classList.toggle('ucam-progress__fill--danger', restam <= 0);
+            fillA.classList.toggle('ucam-progress__fill--warning', restam > 0 && restam <= 5);
+          }
+        }
         c.checked = false;
       });
       deA.forEach(function (c) { c.closest('li').remove(); });

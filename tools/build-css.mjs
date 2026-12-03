@@ -9874,6 +9874,18 @@ ${acima('duas-colunas')} {
 .ucam-check:has(input:disabled) > .ic { color: inherit; }
 .ucam-check:has(input:disabled) > .ucam-avatar { opacity: 0.5; }
 
+/* A BARRA AO LADO DA CAIXA (02/12/2026): ocupação de vagas na lista de
+ * disciplinas. O item vira fileira: a caixa com o rótulo toma o resto e a
+ * barra fica numa coluna curta à direita, centrada no item. O número segue
+ * escrito no rótulo; a barra só dá a proporção de relance. */
+:is(li, div):has(> .ucam-check + .ucam-progress) {
+  display: flex;
+  align-items: center;
+  gap: var(--ucam-space-inline-md);
+}
+:is(li, div):has(> .ucam-check + .ucam-progress) > .ucam-check { flex: 1 1 auto; min-inline-size: 0; }
+:is(li, div):has(> .ucam-check + .ucam-progress) > .ucam-progress { flex: 0 0 6rem; }
+
 /* ------------------------------------------------------------- switch --- */
 /* Contrato: checkbox.json (limites). Efeito imediato, sem submissão —
  * substitui o par de botões SIM/NÃO do legado, que era ambíguo. */

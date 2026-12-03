@@ -40,6 +40,16 @@
       "descricao": "Caixa desenhada. Recebe marca de verificação ou traço no estado indeterminado."
     },
     {
+      "parte": "figura",
+      "obrigatorio": false,
+      "descricao": "Entre a caixa e o rótulo, dentro do label: avatar sm (retrato ou iniciais) quando o item é pessoa, ícone de 20px na tinta secundária quando é coisa. A caixa fica primeiro para a coluna de caixas seguir alinhada; aria-hidden, porque o nome já está no rótulo. Desabilitado, o ícone apaga com o texto e o avatar cai a meia opacidade."
+    },
+    {
+      "parte": "medida",
+      "obrigatorio": false,
+      "descricao": "Progress sm irmão do label, no mesmo item da lista: o item vira fileira e a barra ocupa uma coluna de 6rem à direita. Para capacidade (vagas ocupadas de N): tom do sistema por padrão, aviso com 5 ou menos restantes, perigo quando zera. O número segue escrito no rótulo; a barra nunca é o único sinal."
+    },
+    {
       "parte": "label",
       "obrigatorio": true,
       "descricao": "Texto clicável associado. Só pode ser omitido em seleção de linha, onde vira sr-only."
