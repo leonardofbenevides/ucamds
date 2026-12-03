@@ -11474,6 +11474,32 @@ ${abaixo('controle-deitado')} {
   .ucam-toolbar--compacta .ucam-field .ucam-select {
     inline-size: 100%;
   }
+  /* EMPILHADA, A LISTA DIZ O QUE É (03/12/2026, passada de celular). Sem o
+   * rótulo, o Lançamento de notas virava seis selects soltos — "2026",
+   * "2º semestre", "2026/1", "Trabalho" — e só quem montou a tela sabia qual
+   * era a turma e qual a prova. Na tela larga a decisão de 25/09 continua
+   * (lado a lado, o valor e a posição bastam); empilhado, o select ganha o
+   * rótulo como legenda pequena em cima. Busca e data seguem como estão: a
+   * busca tem o placeholder, a data já mostra o rótulo. */
+  .ucam-toolbar--compacta .ucam-field:has(> .ucam-select-wrap, > select) {
+    gap: var(--ucam-space-inline-xs);
+  }
+  .ucam-toolbar--compacta .ucam-field:has(> .ucam-select-wrap, > select) > .ucam-field__label {
+    block-size: auto;
+    font-size: var(--ucam-typography-caption-font-size);
+    line-height: var(--ucam-typography-caption-line-height);
+    color: var(--ucam-color-text-secondary);
+  }
+  .ucam-toolbar--compacta .ucam-field:has(> .ucam-select-wrap, > select) > .ucam-field__label > .ucam-sr-only {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    white-space: nowrap;
+  }
 }
 
 /* O rótulo deitado não quebra: "Situação" em duas linhas ao lado de um
