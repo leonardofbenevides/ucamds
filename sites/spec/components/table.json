@@ -5,7 +5,7 @@
   "selector": "ucam-site-table",
   "status": "review",
   "version": "0.1.0",
-  "since": "0.29.0",
+  "since": "0.30.0",
   "category": "conteudo",
   "description": "A tabela de um site: agenda, editais, plataformas. Linhas sobre fios, cabeçalho em cinza, o título da linha em tinta de texto e a situação como ponto e palavra. No celular cada linha vira um bloco, com o título no alto e o rótulo da coluna antes de cada dado.",
   "quando_usar": [

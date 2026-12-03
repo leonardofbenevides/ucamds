@@ -5,7 +5,7 @@
   "selector": "ucam-site-indicator",
   "status": "review",
   "version": "0.1.0",
-  "since": "0.29.0",
+  "since": "0.30.0",
   "category": "dados",
   "description": "Um número com o que ele mede e, se houver, a régua: onde este valor cai entre todos os do mesmo conjunto. As marquinhas são os outros (os municípios da região); o ponto, este. A nota diz a posição em palavras (3º de 22).",
   "quando_usar": [
