@@ -160,6 +160,11 @@
       "componente": "doc-card",
       "diferenca": "O doc-card é um cartão por documento, com tipo e descrição, para poucos documentos em destaque. A link-list é a lista corrida, uma linha por item.",
       "escolha": "Três documentos que a pessoa precisa achar: doc-card. Vinte editais em ordem de data: link-list."
+    },
+    {
+      "componente": "table",
+      "diferenca": "A table compara itens por várias colunas (tipo, local, situação); a link-list é só data, título e link.",
+      "escolha": "Só data e título: link-list. Três colunas ou mais que se comparam: table."
     }
   ],
   "implementacao": {

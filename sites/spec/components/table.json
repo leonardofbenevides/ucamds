@@ -1,0 +1,182 @@
+{
+  "$schema": "../../../spec/schema/component.schema.json",
+  "id": "table",
+  "name": "Table",
+  "selector": "ucam-site-table",
+  "status": "review",
+  "version": "0.1.0",
+  "since": "0.29.0",
+  "category": "conteudo",
+  "description": "A tabela de um site: agenda, editais, plataformas. Linhas sobre fios, cabeçalho em cinza, o título da linha em tinta de texto e a situação como ponto e palavra. No celular cada linha vira um bloco, com o título no alto e o rótulo da coluna antes de cada dado.",
+  "quando_usar": [
+    "Para itens que se comparam pelas mesmas colunas: data, o quê, onde, situação.",
+    "Quando a pessoa precisa achar uma linha pela data ou pela situação."
+  ],
+  "evidencia": {
+    "origem": "Site do NIC (agenda e editais), levantamento de 03/12/2026",
+    "ocorrencias": [
+      {
+        "tela": "NIC — Agenda e editais",
+        "rotulo": "Data, O quê, Tipo, Local / prazo, Situação, Material",
+        "problema": "tabela à mão, com selo verde com sombra para a situação e o empilhamento do celular escrito na página"
+      }
+    ],
+    "conclusao": "Os Sites não tinham tabela. A agenda do NIC precisava de uma que empilhasse no celular sem perder o nome das colunas e que dissesse a situação sem pintar a linha."
+  },
+  "anatomia": [
+    {
+      "parte": "root",
+      "obrigatorio": true,
+      "descricao": "<table> com <caption>."
+    },
+    {
+      "parte": "legenda",
+      "obrigatorio": true,
+      "descricao": "<caption>: o que a tabela lista. Pode ser só para o leitor de tela (ucam-site-sr-only) quando o título da seção já diz.",
+      "classe": "ucam-site-table__legenda"
+    },
+    {
+      "parte": "titulo",
+      "obrigatorio": true,
+      "descricao": "A célula que nomeia a linha. No celular vai para o alto do bloco, sem rótulo.",
+      "classe": "ucam-site-table__titulo"
+    },
+    {
+      "parte": "data",
+      "obrigatorio": false,
+      "descricao": "Célula de data, em números tabulares.",
+      "classe": "ucam-site-table__data"
+    },
+    {
+      "parte": "numero",
+      "obrigatorio": false,
+      "descricao": "Célula de número, alinhada à direita.",
+      "classe": "ucam-site-table__numero"
+    },
+    {
+      "parte": "situacao",
+      "obrigatorio": false,
+      "descricao": "Ponto e palavra. data-situacao=\"aberta\" (verde), \"atencao\" (âmbar) ou sem valor (cinza).",
+      "classe": "ucam-site-table__situacao"
+    },
+    {
+      "parte": "acao",
+      "obrigatorio": false,
+      "descricao": "A célula do link da linha (o material, o edital), alinhada à direita.",
+      "classe": "ucam-site-table__acao"
+    },
+    {
+      "parte": "encerrada",
+      "obrigatorio": false,
+      "descricao": "Na <tr> do que já passou: o título perde o peso. A situação diz o resto.",
+      "classe": "ucam-site-table__encerrada"
+    }
+  ],
+  "props": [
+    {
+      "nome": "caption",
+      "tipo": "string",
+      "obrigatorio": true,
+      "descricao": "O que a tabela lista."
+    },
+    {
+      "nome": "captionHidden",
+      "tipo": "boolean",
+      "default": "false",
+      "descricao": "A legenda só para o leitor de tela, quando o título da seção já diz o mesmo."
+    },
+    {
+      "nome": "columns",
+      "tipo": "{ key: string; label: string; kind?: 'text' | 'title' | 'date' | 'number' | 'status' | 'action'; labelHidden?: boolean }[]",
+      "obrigatorio": true,
+      "descricao": "As colunas, na ordem. Uma delas é title. labelHidden deixa o cabeçalho só para o leitor de tela (a coluna do link)."
+    },
+    {
+      "nome": "rows",
+      "tipo": "{ cells: Record<string, string | number | { label: string; href?: string; status?: 'aberta' | 'atencao' } | null>; closed?: boolean }[]",
+      "obrigatorio": true,
+      "descricao": "As linhas. A célula de status leva { label, status }; a de action, { label, href }. closed marca o que já passou."
+    }
+  ],
+  "estados": [
+    "default",
+    "encerrada"
+  ],
+  "limites": {
+    "regras": [
+      "Até seis colunas.",
+      "Um link por linha, na coluna de ação.",
+      "A situação é ponto e palavra: sem selo pintado, sem linha colorida.",
+      "Sem ordenação nem filtro dentro da peça: a ordem é a do dado (os próximos primeiro)."
+    ],
+    "motivo": "Tabela de site é para ler, não para operar. Com mais colunas ela não cabe no celular nem empilhada, e com selo pintado em cada linha a que está aberta deixa de chamar atenção."
+  },
+  "acessibilidade": {
+    "requisitos": [
+      "<caption> sempre, visível ou não.",
+      "<th scope=\"col\"> no cabeçalho.",
+      "No celular o cabeçalho sai da tela mas continua para o leitor de tela; cada célula leva data-label, que a folha mostra antes do dado.",
+      "A situação é texto: a cor e o ponto repetem o que a palavra diz.",
+      "Link para fora do site abre em nova aba e diz isso ao leitor de tela."
+    ],
+    "criterios_wcag": [
+      "1.3.1",
+      "1.4.1",
+      "1.4.10",
+      "2.4.4"
+    ]
+  },
+  "conteudo": {
+    "situacao": {
+      "bom": [
+        "Inscrições abertas",
+        "Realizado"
+      ],
+      "ruim": [
+        "OK",
+        "Ativo"
+      ]
+    },
+    "regras": [
+      "A situação diz o que a pessoa pode fazer, não o estado do registro.",
+      "Data por extenso curto (27 nov 2026) ou dd/mm/aaaa, a mesma em toda a tabela."
+    ]
+  },
+  "exemplos": [
+    {
+      "titulo": "Agenda",
+      "codigo": "<table class=\"ucam-site-table\">\n  <caption class=\"ucam-site-table__legenda\">Agenda e editais</caption>\n  <thead><tr><th scope=\"col\">Data</th><th scope=\"col\">O quê</th><th scope=\"col\">Situação</th></tr></thead>\n  <tbody>\n    <tr><td class=\"ucam-site-table__data\" data-label=\"Data\">27 nov 2026</td><td class=\"ucam-site-table__titulo\" data-label=\"O quê\">Lançamento do NIC</td><td data-label=\"Situação\"><span class=\"ucam-site-table__situacao\" data-situacao=\"aberta\">Inscrições abertas</span></td></tr>\n  </tbody>\n</table>"
+    }
+  ],
+  "boas_praticas": [
+    {
+      "faca": "Os próximos primeiro, em ordem de data; os encerrados depois, do mais recente.",
+      "evite": "Tudo em ordem de data, do mais antigo ao mais novo.",
+      "porque": "Quem abre a agenda quer o que vem. O que passou fica como registro, embaixo."
+    },
+    {
+      "faca": "Situação em ponto e palavra.",
+      "evite": "Selo verde com sombra e brilho.",
+      "porque": "A linha aberta já se destaca pela palavra e pelo verde do ponto. Selo pintado em toda linha disputa com o título."
+    }
+  ],
+  "vs": [
+    {
+      "componente": "link-list",
+      "diferenca": "A link-list é uma lista de publicações: data, título e link. A table compara itens por várias colunas (tipo, local, situação).",
+      "escolha": "Só data e título: link-list. Três colunas ou mais que se comparam: table."
+    }
+  ],
+  "implementacao": {
+    "trilho_a": {
+      "contrato": "Um table com caption, th scope=col e data-label em cada td; partes por classe e a situação por data-situacao.",
+      "raiz": ".ucam-site-table",
+      "variaveis": [
+        "--ucam-site-color-border-subtle",
+        "--ucam-site-color-feedback-success-foreground",
+        "--ucam-site-typography-caption-font-size"
+      ]
+    },
+    "trilho_b": "sites/ui/projects/site-ui/src/lib/table/table.ts — table[ucamSiteTable]. Entradas: caption, captionHidden, columns, rows."
+  }
+}

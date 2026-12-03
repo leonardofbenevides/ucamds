@@ -43,6 +43,8 @@ import search from '../../../../../spec/components/search.json';
 import highlight from '../../../../../spec/components/highlight.json';
 import linkList from '../../../../../spec/components/link-list.json';
 import skeleton from '../../../../../spec/components/skeleton.json';
+import table from '../../../../../spec/components/table.json';
+import indicator from '../../../../../spec/components/indicator.json';
 
 export interface Prop {
   nome: string;
@@ -92,6 +94,8 @@ const CONTRATOS: Record<string, unknown> = {
   'highlight': highlight,
   'link-list': linkList,
   'skeleton': skeleton,
+  'table': table,
+  'indicator': indicator,
 };
 
 /**

@@ -107,13 +107,13 @@ test('a prosa estiliza títulos, parágrafos, listas, links, citação e imagem,
 test('a spec real tem trinta e seis contratos válidos', () => {
   const r = validar({ raiz: ROOT, css: readFileSync(join(ROOT, 'dist/sites/css/ucam-site.css'), 'utf8') });
   assert.deepEqual(r.erros, [], r.erros.map((e) => `${e.arquivo}: ${e.msg}`).join('\n'));
-  assert.equal(r.total, 40);
+  assert.equal(r.total, 42);
   assert.deepEqual(r.avisos, [], JSON.stringify(r.avisos));
 });
 
 test('o índice traz as trinta e seis peças', () => {
   const { data } = construirIndice({ raiz: ROOT });
-  assert.equal(data.meta.componentes, 40);
+  assert.equal(data.meta.componentes, 42);
   for (const id of Object.keys(PECAS)) assert.ok(data.componentes.some((c) => c.id === id && c.demo?.principal?.preview), `falta ${id} com demo`);
 });
 

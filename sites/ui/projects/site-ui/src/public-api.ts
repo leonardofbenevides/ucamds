@@ -47,6 +47,8 @@ import { UcamSiteSearch } from './lib/search/search';
 import { UcamSiteHighlight } from './lib/highlight/highlight';
 import { UcamSiteLinkList } from './lib/link-list/link-list';
 import { UcamSiteSkeleton } from './lib/skeleton/skeleton';
+import { UcamSiteTable } from './lib/table/table';
+import { UcamSiteIndicator } from './lib/indicator/indicator';
 
 export * from './lib/nucleo/provedor';
 export * from './lib/icon/icon';
@@ -90,6 +92,8 @@ export * from './lib/search/search';
 export * from './lib/highlight/highlight';
 export * from './lib/link-list/link-list';
 export * from './lib/skeleton/skeleton';
+export * from './lib/table/table';
+export * from './lib/indicator/indicator';
 
 /** Todas as peças, para importar de uma vez: `imports: [UCAM_SITE]`. */
 export const UCAM_SITE = [
@@ -153,4 +157,6 @@ export const UCAM_SITE = [
   UcamSiteHighlight,
   UcamSiteLinkList,
   UcamSiteSkeleton,
+  UcamSiteTable,
+  UcamSiteIndicator,
 ] as const;

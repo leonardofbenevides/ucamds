@@ -2770,6 +2770,236 @@ ${acima('grade-completa')} {
   to { opacity: 0.45; }
 }
 
+/* --------------------------------------------------------------- table --- */
+/* Contrato: sites/spec/components/table.json. A tabela de um site: agenda,
+ * editais, plataformas. Linhas sobre fios, cabeçalho em cinza, o título da
+ * linha em tinta de texto e a situação como ponto e palavra. No celular cada
+ * linha vira um bloco: o título no alto, os outros dados com o rótulo da
+ * coluna (data-label) antes. Da largura de duas colunas em diante, tabela. */
+.ucam-site-table {
+  inline-size: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: ${V('typography-body-font-size')};
+  line-height: ${V('typography-body-line-height')};
+}
+.ucam-site-table__legenda {
+  margin-block-end: ${V('space-stack-xs')};
+  color: ${V('color-text-secondary')};
+  font-size: ${V('typography-caption-font-size')};
+  line-height: ${V('typography-caption-line-height')};
+  text-align: start;
+}
+.ucam-site-table > thead {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ucam-site-table > tbody > tr {
+  display: grid;
+  gap: ${V('space-inline-xs')};
+  padding-block: ${V('space-stack-sm')};
+  border-block-start: 1px solid ${V('color-border-subtle')};
+}
+.ucam-site-table > tbody > tr:last-child {
+  border-block-end: 1px solid ${V('color-border-subtle')};
+}
+.ucam-site-table td {
+  padding: 0;
+  color: ${V('color-text-secondary')};
+  vertical-align: baseline;
+}
+.ucam-site-table td[data-label]:not(.ucam-site-table__titulo):not(.ucam-site-table__acao)::before {
+  content: attr(data-label) ': ';
+  color: ${V('color-text-muted')};
+}
+.ucam-site-table__titulo {
+  order: -1;
+}
+.ucam-site-table td.ucam-site-table__titulo {
+  color: ${V('color-text-primary')};
+  font-weight: ${V('typography-action-font-weight')};
+}
+.ucam-site-table__data,
+.ucam-site-table__numero {
+  font-variant-numeric: tabular-nums;
+}
+.ucam-site-table__acao a {
+  color: ${V('color-text-link')};
+  font-weight: ${V('typography-action-font-weight')};
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.ucam-site-table__acao a:hover {
+  color: ${V('color-text-link-hover')};
+}
+.ucam-site-table__situacao {
+  display: inline-flex;
+  align-items: baseline;
+  gap: ${V('space-inline-xs')};
+  color: ${V('color-text-secondary')};
+  white-space: nowrap;
+}
+.ucam-site-table__situacao::before {
+  content: '';
+  flex: none;
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  border-radius: ${V('radius-pill')};
+  background: ${V('color-border-strong')};
+}
+.ucam-site-table__situacao[data-situacao="aberta"] {
+  color: ${V('color-feedback-success-foreground')};
+  font-weight: ${V('typography-action-font-weight')};
+}
+.ucam-site-table__situacao[data-situacao="aberta"]::before {
+  background: ${V('color-feedback-success-border')};
+}
+.ucam-site-table__situacao[data-situacao="atencao"] {
+  color: ${V('color-feedback-warning-foreground')};
+  font-weight: ${V('typography-action-font-weight')};
+}
+.ucam-site-table__situacao[data-situacao="atencao"]::before {
+  background: ${V('color-feedback-warning-border')};
+}
+.ucam-site-table__encerrada td.ucam-site-table__titulo {
+  color: ${V('color-text-secondary')};
+  font-weight: ${V('typography-body-font-weight')};
+}
+${acima('duas-colunas')} {
+  .ucam-site-table > thead {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .ucam-site-table > tbody > tr {
+    display: table-row;
+    padding: 0;
+    border-block-end: 0;
+  }
+  .ucam-site-table th {
+    padding: ${V('space-inline-sm')} ${V('space-stack-sm')} ${V('space-inline-sm')} 0;
+    border-block-end: 1px solid ${V('color-border-default')};
+    color: ${V('color-text-secondary')};
+    font-size: ${V('typography-caption-font-size')};
+    font-weight: ${V('typography-action-font-weight')};
+    line-height: ${V('typography-caption-line-height')};
+    text-align: start;
+    white-space: nowrap;
+  }
+  .ucam-site-table td {
+    padding: ${V('space-stack-sm')} ${V('space-stack-sm')} ${V('space-stack-sm')} 0;
+  }
+  .ucam-site-table td[data-label]:not(.ucam-site-table__titulo):not(.ucam-site-table__acao)::before {
+    content: none;
+  }
+  .ucam-site-table > tbody > tr:last-child {
+    border-block-end: 1px solid ${V('color-border-subtle')};
+  }
+  .ucam-site-table__data {
+    white-space: nowrap;
+  }
+  .ucam-site-table__numero,
+  .ucam-site-table__acao {
+    text-align: end;
+    white-space: nowrap;
+  }
+  .ucam-site-table th:last-child,
+  .ucam-site-table td:last-child {
+    padding-inline-end: 0;
+  }
+}
+
+/* ----------------------------------------------------------- indicator --- */
+/* Contrato: sites/spec/components/indicator.json. Um número com o que ele
+ * mede e, se houver, a régua: onde este valor cai entre todos os do mesmo
+ * conjunto (os municípios de uma região). As marquinhas são os outros; o
+ * ponto, este. A posição vem do HTML em --pos (0% a 100%), de modo que a
+ * folha não calcula nada. A régua é decorativa: a nota diz a posição em
+ * palavras (3º de 22). */
+.ucam-site-indicator {
+  display: grid;
+  gap: ${V('space-inline-sm')};
+  min-inline-size: 0;
+  margin: 0;
+}
+.ucam-site-indicator__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: ${V('space-inline-xs')} ${V('space-inline-md')};
+}
+.ucam-site-indicator__rotulo {
+  display: grid;
+  gap: ${V('space-inline-xs')};
+  margin: 0;
+  color: ${V('color-text-secondary')};
+  font-size: ${V('typography-caption-font-size')};
+  line-height: ${V('typography-caption-line-height')};
+}
+.ucam-site-indicator__nota {
+  color: ${V('color-text-muted')};
+}
+.ucam-site-indicator__valor {
+  margin: 0;
+  color: ${V('color-text-primary')};
+  font-family: ${V('typography-title-font-family')};
+  font-size: ${V('typography-title-font-size')};
+  font-weight: ${V('typography-title-font-weight')};
+  line-height: ${V('typography-title-line-height')};
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.ucam-site-indicator__regua {
+  position: relative;
+  block-size: ${V('size-icon-sm')};
+}
+.ucam-site-indicator__regua::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 2px;
+  margin-block-start: -1px;
+  background: ${V('color-border-subtle')};
+}
+.ucam-site-indicator__marca,
+.ucam-site-indicator__ponto {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--pos, 0%);
+  translate: -50% -50%;
+}
+.ucam-site-indicator__marca {
+  inline-size: 2px;
+  block-size: 0.5rem;
+  background: ${V('color-border-strong')};
+}
+.ucam-site-indicator__ponto {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border: 2px solid ${V('color-surface-default')};
+  border-radius: ${V('radius-pill')};
+  background: ${V('color-action-primary-default')};
+}
+.ucam-site-indicator__pontas {
+  display: flex;
+  justify-content: space-between;
+  gap: ${V('space-inline-md')};
+  margin: 0;
+  color: ${V('color-text-muted')};
+  font-size: ${V('typography-caption-font-size')};
+  line-height: ${V('typography-caption-line-height')};
+  font-variant-numeric: tabular-nums;
+}
+
 /* --------------------------------------------------------- testimonial --- */
 /* Contrato: sites/spec/components/testimonial.json. Uma figure: a fala e
  * quem falou. Sem estrelas. */

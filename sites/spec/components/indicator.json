@@ -1,0 +1,183 @@
+{
+  "$schema": "../../../spec/schema/component.schema.json",
+  "id": "indicator",
+  "name": "Indicator",
+  "selector": "ucam-site-indicator",
+  "status": "review",
+  "version": "0.1.0",
+  "since": "0.29.0",
+  "category": "dados",
+  "description": "Um número com o que ele mede e, se houver, a régua: onde este valor cai entre todos os do mesmo conjunto. As marquinhas são os outros (os municípios da região); o ponto, este. A nota diz a posição em palavras (3º de 22).",
+  "quando_usar": [
+    "Na ficha de um município, de um curso, de uma unidade: o valor e como ele se compara aos pares.",
+    "Em lista, um indicador por linha, quando a pessoa lê vários do mesmo lugar."
+  ],
+  "evidencia": {
+    "origem": "Site do NIC (Painel Regional), levantamento de 03/12/2026",
+    "ocorrencias": [
+      {
+        "tela": "NIC — Painel Regional, ficha do município",
+        "rotulo": "População, PIB, área, densidade, crescimento",
+        "problema": "indicador e régua de posição escritos à mão, com cor e fonte próprias"
+      }
+    ],
+    "conclusao": "Os Sites tinham a faixa de números (stats-band), que é para destaque. Faltava o indicador de consulta, com a posição entre os pares."
+  },
+  "anatomia": [
+    {
+      "parte": "root",
+      "obrigatorio": true,
+      "descricao": "<div>."
+    },
+    {
+      "parte": "cabeca",
+      "obrigatorio": true,
+      "descricao": "O rótulo à esquerda e o valor à direita.",
+      "classe": "ucam-site-indicator__cabeca"
+    },
+    {
+      "parte": "rotulo",
+      "obrigatorio": true,
+      "descricao": "O que se mede, com o ano entre parênteses, e a nota embaixo.",
+      "classe": "ucam-site-indicator__rotulo"
+    },
+    {
+      "parte": "nota",
+      "obrigatorio": false,
+      "descricao": "A posição em palavras (3º de 22) ou o que o número é (soma da região).",
+      "classe": "ucam-site-indicator__nota"
+    },
+    {
+      "parte": "valor",
+      "obrigatorio": true,
+      "descricao": "O número, já formatado, em números tabulares.",
+      "classe": "ucam-site-indicator__valor"
+    },
+    {
+      "parte": "regua",
+      "obrigatorio": false,
+      "descricao": "A régua, decorativa (aria-hidden): um fio, uma marquinha por par e o ponto deste.",
+      "classe": "ucam-site-indicator__regua"
+    },
+    {
+      "parte": "marca",
+      "obrigatorio": false,
+      "descricao": "Um par na régua. A posição vem em --pos.",
+      "classe": "ucam-site-indicator__marca"
+    },
+    {
+      "parte": "ponto",
+      "obrigatorio": false,
+      "descricao": "Este valor na régua. A posição vem em --pos.",
+      "classe": "ucam-site-indicator__ponto"
+    },
+    {
+      "parte": "pontas",
+      "obrigatorio": false,
+      "descricao": "O menor e o maior valor do conjunto, sob as pontas da régua.",
+      "classe": "ucam-site-indicator__pontas"
+    }
+  ],
+  "props": [
+    {
+      "nome": "label",
+      "tipo": "string",
+      "obrigatorio": true,
+      "descricao": "O que se mede, com o ano: População (2022)."
+    },
+    {
+      "nome": "value",
+      "tipo": "string",
+      "obrigatorio": true,
+      "descricao": "O valor já formatado: 483.540 hab."
+    },
+    {
+      "nome": "note",
+      "tipo": "string | null",
+      "default": "null",
+      "descricao": "A posição em palavras ou o que o número é."
+    },
+    {
+      "nome": "scale",
+      "tipo": "{ values: number[]; current: number | null; min?: string; max?: string; log?: boolean } | null",
+      "default": "null",
+      "descricao": "A régua: os valores do conjunto, o deste (nulo desenha só as marquinhas), os textos das pontas e, para valores que vão de dezenas a milhões, a escala logarítmica. Sem pelo menos dois valores, não há régua."
+    }
+  ],
+  "estados": [
+    "default"
+  ],
+  "limites": {
+    "regras": [
+      "Um número por indicador.",
+      "Sem tendência nem seta: o indicador é a posição entre os pares, não a variação no tempo.",
+      "Até sessenta marquinhas na régua."
+    ],
+    "motivo": "O indicador responde \"quanto é e como fica perto dos vizinhos\". Seta de alta ou de baixa responde outra pergunta e põe cor onde ela não tem sentido."
+  },
+  "acessibilidade": {
+    "requisitos": [
+      "A régua é aria-hidden: a nota diz a posição em palavras.",
+      "Sem nota e com régua, a régua não tem equivalente em texto: a nota é obrigatória quando há ponto.",
+      "O valor é texto, com a unidade escrita."
+    ],
+    "criterios_wcag": [
+      "1.1.1",
+      "1.3.1",
+      "1.4.3"
+    ]
+  },
+  "conteudo": {
+    "nota": {
+      "bom": [
+        "3º de 22",
+        "soma da região"
+      ],
+      "ruim": [
+        "Top 3!",
+        "acima da média"
+      ]
+    },
+    "regras": [
+      "A nota é um fato (a posição), não um juízo.",
+      "O ano vai no rótulo, entre parênteses."
+    ]
+  },
+  "exemplos": [
+    {
+      "titulo": "Com régua",
+      "codigo": "<div class=\"ucam-site-indicator\">\n  <div class=\"ucam-site-indicator__cabeca\">\n    <p class=\"ucam-site-indicator__rotulo\"><span>População (2022)</span><span class=\"ucam-site-indicator__nota\">2º de 5</span></p>\n    <p class=\"ucam-site-indicator__valor\">75.000 hab.</p>\n  </div>\n  <div class=\"ucam-site-indicator__regua\" aria-hidden=\"true\"><i class=\"ucam-site-indicator__marca\" style=\"--pos:0%\"></i><i class=\"ucam-site-indicator__marca\" style=\"--pos:100%\"></i><span class=\"ucam-site-indicator__ponto\" style=\"--pos:75%\"></span></div>\n</div>"
+    }
+  ],
+  "boas_praticas": [
+    {
+      "faca": "Régua com todos os pares, e a nota com a posição.",
+      "evite": "Régua sem nota.",
+      "porque": "Quem não vê a régua precisa da posição em palavras; quem vê, lê o número e a régua juntos."
+    },
+    {
+      "faca": "Escala logarítmica para população e PIB de uma região.",
+      "evite": "Escala linear quando um município é dez vezes o resto.",
+      "porque": "Na linear, vinte municípios se amontoam na ponta e a régua não mostra nada."
+    }
+  ],
+  "vs": [
+    {
+      "componente": "stats-band",
+      "diferenca": "A stats-band é a faixa de três ou quatro números em destaque, em display, para dar escala. O indicator é para consulta: rótulo, valor e a posição entre os pares.",
+      "escolha": "Números para impressionar no topo de uma página: stats-band. A ficha de um lugar, com comparação: indicator."
+    }
+  ],
+  "implementacao": {
+    "trilho_a": {
+      "contrato": "Um div com a cabeça (rótulo, nota, valor) e, se houver, a régua aria-hidden com as marquinhas e o ponto posicionados por --pos.",
+      "raiz": ".ucam-site-indicator",
+      "variaveis": [
+        "--ucam-site-color-action-primary-default",
+        "--ucam-site-color-border-strong",
+        "--ucam-site-typography-title-font-size"
+      ]
+    },
+    "trilho_b": "sites/ui/projects/site-ui/src/lib/indicator/indicator.ts — div[ucamSiteIndicator]. Entradas: label, value, note, scale."
+  }
+}
