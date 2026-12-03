@@ -3318,7 +3318,7 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
   .ucam-table :is(th, td):last-child:not(.th--selecao, .td--selecao) { padding-inline-end: 0; }
 }
 .ucam-table tbody tr.ucam-table__detalhe > td:first-child:not(.th--selecao, .td--selecao) {
-  padding: 0 0 var(--ucam-space-inset-sm) calc(var(--ucam-size-control-sm) + var(--ucam-space-inset-sm) * 2);
+  padding: var(--ucam-space-stack-sm) var(--ucam-space-inset-md) var(--ucam-space-inset-md) calc(var(--ucam-space-inset-md) + var(--ucam-size-control-sm));
 }
 /* A ação de linha desce um degrau (28px): com o botão de 32 a linha compacta
  * fechava em 48, o mesmo que a confortável sem ação — a densidade sumia na
@@ -3575,17 +3575,27 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
  * chevron; a linha seguinte (.ucam-table__detalhe) é uma célula só, com a
  * tabela filha dentro. A filha é compacta, não gruda cabeçalho e entra
  * recuada até o início do texto da linha mãe — o recuo é o que diz de quem
- * ela é. Sem fundo: a hierarquia se lê pelo recuo e pelo fio. */
+ * ela é. Sem fundo: a hierarquia se lê pelo recuo e pelo fio.
+ *
+ * O RECUO (02/12/2026). A caixa da filha começa no fio da coluna do nome
+ * (beira de 16 + expansor quadrado de 32), e o texto dela cai sob o texto
+ * da mãe; antes eram 56px fixos, 5px além do fio, com o expansor herdando a
+ * largura de 36 do botão de ícone. À direita e embaixo a caixa respira 16,
+ * e 8 em cima a soltam da linha que a abriu. */
 .ucam-table :is(.th--expansor, .td--expansor) {
   inline-size: 1%;
   padding-inline-end: 0;
+}
+.ucam-table__expansor.ucam-btn--icon {
+  inline-size: var(--ucam-size-control-sm);
+  min-inline-size: var(--ucam-size-control-sm);
 }
 .ucam-table__expansor .ic { transition: transform var(--ucam-motion-duration-state) var(--ucam-motion-easing-entrance); }
 .ucam-table__expansor[aria-expanded="true"] .ic { transform: rotate(90deg); }
 .ucam-table tbody tr.ucam-table__detalhe,
 .ucam-table tbody tr.ucam-table__detalhe:hover { background: transparent; }
 .ucam-table tbody tr.ucam-table__detalhe > td {
-  padding: 0 0 var(--ucam-space-inset-sm) calc(var(--ucam-size-control-sm) + var(--ucam-space-inset-sm) * 2);
+  padding: var(--ucam-space-stack-sm) var(--ucam-space-inset-md) var(--ucam-space-inset-md) calc(var(--ucam-space-inset-md) + var(--ucam-size-control-sm));
 }
 .ucam-table__detalhe .ucam-table { min-inline-size: 0; }
 .ucam-table__detalhe .ucam-table thead th { position: relative; inset-block-start: auto; }

@@ -93,9 +93,16 @@ function grafico() {
      * sem tinta declarada, o foco volta ao slot 1. A tinta mora no
      * .ucam-shell, por isso é lida da figura. */
     var foco = getComputedStyle(fig).getPropertyValue('--ucam-sistema-tinta').trim() || cores[0];
+    /* OS TONS DE SITUAÇÃO (02/12/2026). Quando a série é uma situação que a
+     * tela já pinta na barra segmentada (matriculado, aprovado, confirmado,
+     * pendente na Captação), o gráfico usa a MESMA tinta da barra, lida do
+     * mesmo token: uma tela, uma chave de cor. */
+    var situacao = { success: '--ucam-color-feedback-success-graphic', warning: '--ucam-color-feedback-warning-graphic',
+      serious: '--ucam-color-chart-status-serious', danger: '--ucam-color-feedback-danger-graphic' };
     var corDe = function (s, i) {
       if (s.tom === 'sistema') return foco;
       if (s.tom === 'referencia') return cinza;
+      if (situacao[s.tom]) return css(situacao[s.tom]);
       if (!cfg.destaque) return s.slot ? cores[s.slot - 1] : undefined;
       return s.nome === cfg.destaque ? (s.slot ? cores[s.slot - 1] : foco) : cinza;
     };
