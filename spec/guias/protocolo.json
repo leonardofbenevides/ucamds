@@ -206,6 +206,44 @@
       "duvidas": [
         { "pergunta": "A pessoa trabalha em duas unidades.", "resposta": "Cadastre um vínculo para cada unidade. O nível pode ser diferente em cada uma." }
       ]
+    },
+    "meu-requerimento": {
+      "objetivo": "Responder ao que a Secretaria pediu num requerimento seu e acompanhar o andamento.",
+      "quem": "O aluno que abriu o requerimento.",
+      "tarefas": [
+        {
+          "titulo": "Responder ao pedido da Secretaria",
+          "passos": [
+            "Leia o aviso no alto: ele diz o que a Secretaria pediu e até quando.",
+            "Escreva a resposta na caixa no fim da página.",
+            "Se pediram um documento, clique em Anexar e escolha o arquivo (PDF, JPG ou PNG de até 10 MB).",
+            "Clique em Enviar resposta. A resposta entra no topo da atividade, o requerimento volta para Em análise e o prazo volta a correr."
+          ]
+        },
+        {
+          "titulo": "Acompanhar o requerimento",
+          "passos": [
+            "A Atividade mostra, do mais novo para o mais antigo, o que você enviou e o que a Secretaria fez.",
+            "Para abrir um arquivo da conversa, clique em Baixar ao lado dele."
+          ]
+        }
+      ],
+      "termos": [
+        {
+          "termo": "Aguardando aluno",
+          "significa": "A Secretaria pediu algo a você e o prazo do requerimento está parado até a sua resposta."
+        },
+        {
+          "termo": "Em análise",
+          "significa": "A Secretaria está com o requerimento. Não há nada a fazer até ela responder."
+        }
+      ],
+      "duvidas": [
+        {
+          "pergunta": "Enviei sem anexar o documento.",
+          "resposta": "Envie outra resposta com o arquivo. As duas ficam na atividade."
+        }
+      ]
     }
   }
 }
