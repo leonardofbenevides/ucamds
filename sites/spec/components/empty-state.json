@@ -133,5 +133,12 @@
       ]
     },
     "trilho_b": "sites/ui/projects/site-ui/src/lib/empty-state/empty-state.ts — div[ucamSiteEmptyState]. Entradas: heading, text."
-  }
+  },
+  "vs": [
+    {
+      "componente": "skeleton",
+      "diferenca": "O empty-state diz que não há conteúdo, ou que não deu para carregar; o skeleton diz que o conteúdo está a caminho.",
+      "escolha": "Ainda carregando: skeleton. Carregou e não veio nada, ou falhou: empty-state."
+    }
+  ]
 }

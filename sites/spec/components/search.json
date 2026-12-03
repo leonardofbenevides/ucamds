@@ -1,0 +1,182 @@
+{
+  "$schema": "../../../spec/schema/component.schema.json",
+  "id": "search",
+  "name": "Search",
+  "selector": "ucam-site-search",
+  "status": "review",
+  "version": "0.1.0",
+  "since": "0.27.0",
+  "category": "formulario",
+  "description": "A busca de uma lista do site: o campo de texto e, se houver, o filtro de ano numa faixa entre fios; embaixo, cada filtro aplicado com o seu x e a contagem do que sobrou. A lista filtra enquanto se digita: não há botão de buscar.",
+  "quando_usar": [
+    "Numa lista longa do site que a pessoa quer recortar: notícias, editais e resultados, eventos.",
+    "Quando a lista já está na página e o recorte é imediato."
+  ],
+  "evidencia": {
+    "origem": "saber-mais (Notícias e Processos seletivos), levantamento de 02/12/2026",
+    "ocorrencias": [
+      {
+        "tela": "saber-mais — Notícias",
+        "rotulo": "Buscar nas notícias",
+        "problema": "ucam-text-field, ucam-select e ucam-chip da APLICAÇÃO, com a faixa, a fileira dos aplicados e o foco depois do x escritos à mão"
+      },
+      {
+        "tela": "saber-mais — Processos seletivos",
+        "rotulo": "Buscar nos processos seletivos",
+        "problema": "a mesma busca, a mesma montagem"
+      }
+    ],
+    "conclusao": "Os campos já existiam nos Sites (input, com select nativo). Faltava o que os junta: a faixa, a fileira dos filtros aplicados que o leitor de tela escuta e o foco que não cai no body quando o último filtro sai."
+  },
+  "anatomia": [
+    {
+      "parte": "root",
+      "obrigatorio": true,
+      "descricao": "<form role=\"search\"> com nome: numa página com duas buscas, o leitor de tela diz qual."
+    },
+    {
+      "parte": "campos",
+      "obrigatorio": true,
+      "descricao": "A faixa entre fios com os ucam-site-input. O primeiro (o texto) cresce; os outros ficam do tamanho do que dizem.",
+      "classe": "ucam-site-search__campos"
+    },
+    {
+      "parte": "aplicados",
+      "obrigatorio": true,
+      "descricao": "A fileira dos filtros aplicados e da contagem. Sempre no documento, com aria-live; só ocupa lugar quando tem o que mostrar.",
+      "classe": "ucam-site-search__aplicados"
+    },
+    {
+      "parte": "aplicado",
+      "obrigatorio": false,
+      "descricao": "Um filtro em uso: <button> que o tira. Diz a dimensão e o valor (Ano: 2024), e ao leitor de tela que o botão tira o filtro.",
+      "classe": "ucam-site-search__aplicado"
+    },
+    {
+      "parte": "dimensao",
+      "obrigatorio": false,
+      "descricao": "O nome do filtro, em cinza, antes do valor.",
+      "classe": "ucam-site-search__dimensao"
+    },
+    {
+      "parte": "resultado",
+      "obrigatorio": true,
+      "descricao": "A contagem do que sobrou (12 notícias encontradas). Vazia sem filtro.",
+      "classe": "ucam-site-search__resultado"
+    }
+  ],
+  "props": [
+    {
+      "nome": "label",
+      "tipo": "string",
+      "obrigatorio": true,
+      "descricao": "O nome da busca para o leitor de tela: o nome da lista (Notícias)."
+    },
+    {
+      "nome": "applied",
+      "tipo": "{ id: string; dimension: string; label: string }[]",
+      "default": "[]",
+      "descricao": "Os filtros em uso, na ordem dos campos. Item sem valor não entra."
+    },
+    {
+      "nome": "result",
+      "tipo": "string | null",
+      "default": "null",
+      "descricao": "A contagem, já escrita (1 notícia encontrada). Nula sem filtro."
+    }
+  ],
+  "eventos": [
+    {
+      "nome": "remove",
+      "payload": "string",
+      "descricao": "O id do filtro cujo x foi apertado. Quem usa limpa o campo; o foco vai ao filtro que sobrou, ou à fileira se era o último."
+    }
+  ],
+  "estados": [
+    "default",
+    "filtrando",
+    "sem-resultado"
+  ],
+  "limites": {
+    "regras": [
+      "Um campo de texto e no máximo dois filtros de escolha.",
+      "Sem botão de buscar: a lista muda enquanto se digita.",
+      "O que sobra sem resultado é um ucam-site-empty-state com o botão de limpar, fora da peça."
+    ],
+    "motivo": "A busca de um site é para achar uma publicação, não para montar um relatório. Com mais filtros a faixa vira um formulário, e a pessoa preenche em vez de ler."
+  },
+  "acessibilidade": {
+    "requisitos": [
+      "<form role=\"search\"> com aria-label.",
+      "A fileira dos aplicados é aria-live=\"polite\": a contagem nova é lida sem tirar a pessoa do campo.",
+      "O x de cada filtro é um botão com texto: \"Tirar o filtro\" só para o leitor de tela, e a dimensão e o valor à vista.",
+      "Depois do x, o foco vai ao filtro que sobrou ou à fileira: nunca ao body, que leva a pessoa ao alto da página.",
+      "Enter no campo não recarrega a página."
+    ],
+    "criterios_wcag": [
+      "1.3.1",
+      "2.4.3",
+      "3.2.2",
+      "4.1.2",
+      "4.1.3"
+    ]
+  },
+  "conteudo": {
+    "resultado": {
+      "bom": [
+        "12 notícias encontradas",
+        "1 publicação encontrada"
+      ],
+      "ruim": [
+        "Resultados: 12",
+        "12 resultado(s)"
+      ]
+    },
+    "regras": [
+      "A contagem diz o que foi achado, no singular quando é um.",
+      "O rótulo do campo diz onde se busca (Buscar nas notícias)."
+    ]
+  },
+  "composicao": {
+    "usa": [
+      "ucam-site-input"
+    ]
+  },
+  "exemplos": [
+    {
+      "titulo": "Busca com ano, filtrando",
+      "codigo": "<form class=\"ucam-site-search\" role=\"search\" aria-label=\"Notícias\">\n  <div class=\"ucam-site-search__campos\">\n    <div class=\"ucam-site-input\">\n      <label class=\"ucam-site-input__label\" for=\"busca\">Buscar nas notícias</label>\n      <div class=\"ucam-site-input__control\"><input class=\"ucam-site-input__field\" id=\"busca\" type=\"search\" value=\"cidade\"></div>\n    </div>\n    <div class=\"ucam-site-input\">\n      <label class=\"ucam-site-input__label\" for=\"ano\">Ano</label>\n      <div class=\"ucam-site-input__control\"><select class=\"ucam-site-input__field\" id=\"ano\"><option value=\"\">Todos os anos</option><option>2024</option></select></div>\n    </div>\n  </div>\n  <div class=\"ucam-site-search__aplicados\" tabindex=\"-1\" aria-live=\"polite\">\n    <button class=\"ucam-site-search__aplicado\" type=\"button\"><span class=\"ucam-site-sr-only\">Tirar o filtro </span><span class=\"ucam-site-search__dimensao\">Busca:</span> cidade<svg class=\"ic\" aria-hidden=\"true\"><use href=\"#i-x\"></use></svg></button>\n    <p class=\"ucam-site-search__resultado\">12 notícias encontradas</p>\n  </div>\n</form>"
+    }
+  ],
+  "boas_praticas": [
+    {
+      "faca": "Levar a busca, o ano e a página para o endereço (?busca=&ano=&pagina=).",
+      "evite": "Guardar o recorte só na memória da página.",
+      "porque": "Quem abre uma notícia e volta encontra a mesma lista; o endereço dá para mandar a alguém."
+    },
+    {
+      "faca": "Voltar à primeira página quando o recorte muda.",
+      "evite": "Ficar na página 4 de uma lista que agora tem uma.",
+      "porque": "A paginação em memória traz a página para dentro da faixa, mas a pessoa espera ver o começo do que buscou."
+    }
+  ],
+  "vs": [
+    {
+      "componente": "filter",
+      "diferenca": "O filter é uma fileira de pílulas que escolhe UMA categoria entre poucas, sempre à vista. A search recorta por texto e por ano, e mostra o que está aplicado.",
+      "escolha": "Poucas categorias fixas, uma por vez: filter. Texto livre e filtros que se somam: search."
+    }
+  ],
+  "implementacao": {
+    "trilho_a": {
+      "contrato": "Um form role=search com a faixa dos campos e a fileira dos aplicados com a contagem; o x de cada aplicado e o foco depois dele são do script da página.",
+      "raiz": ".ucam-site-search",
+      "variaveis": [
+        "--ucam-site-color-border-subtle",
+        "--ucam-site-color-border-strong",
+        "--ucam-site-typography-caption-font-size"
+      ]
+    },
+    "trilho_b": "sites/ui/projects/site-ui/src/lib/search/search.ts — form[ucamSiteSearch]. Entradas: label, applied, result."
+  }
+}

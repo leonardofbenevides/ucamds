@@ -1,0 +1,132 @@
+{
+  "$schema": "../../../spec/schema/component.schema.json",
+  "id": "skeleton",
+  "name": "Skeleton",
+  "selector": "ucam-site-skeleton",
+  "status": "review",
+  "version": "0.1.0",
+  "since": "0.27.0",
+  "category": "feedback",
+  "description": "O lugar de um texto que ainda está chegando: linhas cinza, a última mais curta, e um aviso só para o leitor de tela. Pulsa devagar, e para quem pediu menos movimento fica parado.",
+  "quando_usar": [
+    "Quando uma seção carrega dados depois da página (o acervo, a agenda) e a espera passa de meio segundo.",
+    "No lugar exato do texto que vai chegar, com o número de linhas parecido."
+  ],
+  "evidencia": {
+    "origem": "saber-mais (Produções), levantamento de 02/12/2026",
+    "ocorrencias": [
+      {
+        "tela": "saber-mais — Produções",
+        "rotulo": "Carregando as produções",
+        "problema": "ucam-skeleton da APLICAÇÃO dentro da página do site"
+      }
+    ],
+    "conclusao": "O site carrega o acervo depois da página. A espera precisa de um lugar reservado no tamanho do que vem, sem a folha da aplicação."
+  },
+  "anatomia": [
+    {
+      "parte": "root",
+      "obrigatorio": true,
+      "descricao": "<div aria-busy=\"true\">."
+    },
+    {
+      "parte": "aviso",
+      "obrigatorio": true,
+      "descricao": "<p role=\"status\" class=\"ucam-site-sr-only\">: o que está carregando, só para o leitor de tela."
+    },
+    {
+      "parte": "linha",
+      "obrigatorio": true,
+      "descricao": "Uma barra cinza da altura do texto, decorativa. A última, quando há mais de uma, tem 60% da largura.",
+      "classe": "ucam-site-skeleton__linha"
+    }
+  ],
+  "props": [
+    {
+      "nome": "lines",
+      "tipo": "number",
+      "default": "3",
+      "descricao": "Quantas linhas, de 1 a 8."
+    },
+    {
+      "nome": "label",
+      "tipo": "string",
+      "default": "'Carregando.'",
+      "descricao": "O aviso ao leitor de tela, dito pelo que carrega (Carregando as produções.)."
+    }
+  ],
+  "estados": [
+    "carregando"
+  ],
+  "limites": {
+    "regras": [
+      "Só linhas de texto: sem forma de cartão, de foto ou de botão.",
+      "Até oito linhas.",
+      "Uma espera por seção."
+    ],
+    "motivo": "O esqueleto promete o tamanho do que vem. Desenhar o cartão inteiro promete a forma também, e quando o dado chega diferente a página pula."
+  },
+  "acessibilidade": {
+    "requisitos": [
+      "aria-busy na raiz e o aviso em role=\"status\": quem não vê as linhas ouve que algo carrega.",
+      "As linhas são decorativas (aria-hidden).",
+      "Sem pulso para quem pediu menos movimento."
+    ],
+    "criterios_wcag": [
+      "1.3.1",
+      "2.3.3",
+      "4.1.3"
+    ]
+  },
+  "conteudo": {
+    "aviso": {
+      "bom": [
+        "Carregando as produções.",
+        "Carregando a agenda de eventos."
+      ],
+      "ruim": [
+        "Aguarde…",
+        "Loading"
+      ]
+    },
+    "regras": [
+      "O aviso diz o que carrega, em frase com ponto."
+    ]
+  },
+  "exemplos": [
+    {
+      "titulo": "Três linhas",
+      "codigo": "<div class=\"ucam-site-skeleton\" aria-busy=\"true\">\n  <p class=\"ucam-site-sr-only\" role=\"status\">Carregando as produções.</p>\n  <span class=\"ucam-site-skeleton__linha\" aria-hidden=\"true\"></span>\n  <span class=\"ucam-site-skeleton__linha\" aria-hidden=\"true\"></span>\n  <span class=\"ucam-site-skeleton__linha\" aria-hidden=\"true\"></span>\n</div>"
+    }
+  ],
+  "boas_praticas": [
+    {
+      "faca": "O número de linhas do texto que vem.",
+      "evite": "Uma linha só para um bloco de vinte.",
+      "porque": "Quando o texto chega, o que está embaixo não pode pular."
+    },
+    {
+      "faca": "Aviso dito pelo que carrega.",
+      "evite": "\"Carregando…\" em toda seção.",
+      "porque": "Com duas esperas na página, a pessoa precisa saber qual terminou."
+    }
+  ],
+  "vs": [
+    {
+      "componente": "empty-state",
+      "diferenca": "O skeleton diz que o conteúdo está a caminho. O empty-state diz que não há conteúdo, ou que não deu para carregar.",
+      "escolha": "Ainda carregando: skeleton. Carregou e não veio nada, ou falhou: empty-state."
+    }
+  ],
+  "implementacao": {
+    "trilho_a": {
+      "contrato": "Um div aria-busy com o aviso em sr-only e as linhas decorativas.",
+      "raiz": ".ucam-site-skeleton",
+      "variaveis": [
+        "--ucam-site-color-surface-sunken",
+        "--ucam-site-radius-check"
+      ]
+    },
+    "trilho_b": "sites/ui/projects/site-ui/src/lib/skeleton/skeleton.ts — div[ucamSiteSkeleton]. Entradas: lines, label."
+  }
+}

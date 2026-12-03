@@ -1,0 +1,121 @@
+{
+  "$schema": "../../../spec/schema/component.schema.json",
+  "id": "highlight",
+  "name": "Highlight",
+  "selector": "ucam-site-highlight",
+  "status": "review",
+  "version": "0.1.0",
+  "since": "0.27.0",
+  "category": "conteudo",
+  "description": "O termo buscado, marcado no título que o contém. Sem diferença de maiúscula nem de acento: quem busca \"regiao\" vê \"Região\" marcado.",
+  "quando_usar": [
+    "Nos títulos de uma lista recortada por ucam-site-search.",
+    "Só onde o termo casou: o resto do título segue texto puro."
+  ],
+  "evidencia": {
+    "origem": "saber-mais (Notícias e Processos seletivos), levantamento de 02/12/2026",
+    "ocorrencias": [
+      {
+        "tela": "saber-mais — Notícias",
+        "rotulo": "título do cartão",
+        "problema": "ucam-realce da APLICAÇÃO dentro de uma página de site"
+      },
+      {
+        "tela": "saber-mais — Processos seletivos",
+        "rotulo": "título da linha",
+        "problema": "o mesmo ucam-realce"
+      }
+    ],
+    "conclusao": "A busca do site precisa dizer onde o termo está, e o realce da aplicação puxava a folha da aplicação para a página."
+  },
+  "anatomia": [
+    {
+      "parte": "root",
+      "obrigatorio": true,
+      "descricao": "<span> com o texto inteiro."
+    },
+    {
+      "parte": "marca",
+      "obrigatorio": false,
+      "descricao": "<mark> em cada trecho que casou com o termo.",
+      "classe": "ucam-site-highlight__marca"
+    }
+  ],
+  "props": [
+    {
+      "nome": "text",
+      "tipo": "string",
+      "obrigatorio": true,
+      "descricao": "O texto, como foi escrito."
+    },
+    {
+      "nome": "term",
+      "tipo": "string | null",
+      "default": "null",
+      "descricao": "O que a pessoa buscou. Vazio ou nulo, nada é marcado. Mais de uma palavra marca cada uma."
+    }
+  ],
+  "estados": [
+    "default"
+  ],
+  "limites": {
+    "regras": [
+      "Só em título curto, nunca no corpo de um texto.",
+      "Palavra de uma letra não é marcada."
+    ],
+    "motivo": "O realce vale para achar o item na lista. Num parágrafo inteiro, vinte trechos marcados não ajudam a achar nada."
+  },
+  "acessibilidade": {
+    "requisitos": [
+      "<mark>: o leitor de tela que anuncia marcação diz que é um destaque; o texto lido é o mesmo, sem pedaços repetidos.",
+      "O fundo da marca não muda a tinta do texto, que segue a 4,5:1."
+    ],
+    "criterios_wcag": [
+      "1.3.1",
+      "1.4.3"
+    ]
+  },
+  "conteudo": {
+    "termo": {
+      "bom": [
+        "regiao (marca Região)",
+        "seleção doutorado"
+      ],
+      "ruim": [
+        "região* (curinga)",
+        "\"seleção\" (aspas)"
+      ]
+    },
+    "regras": [
+      "O termo é o que a pessoa digitou, sem sintaxe de busca: curinga e aspas são lidos como letra."
+    ]
+  },
+  "exemplos": [
+    {
+      "titulo": "Termo sem acento, título com acento",
+      "codigo": "<span class=\"ucam-site-highlight\">Seminário de <mark class=\"ucam-site-highlight__marca\">Região</mark> e cidade</span>"
+    }
+  ],
+  "boas_praticas": [
+    {
+      "faca": "Marcar o título que leva à publicação.",
+      "evite": "Marcar data, autor e resumo também.",
+      "porque": "O título é o que se lê descendo a lista; o resto é para quem já parou."
+    },
+    {
+      "faca": "Usar o mesmo termo da busca, como a pessoa escreveu.",
+      "evite": "Marcar sinônimos ou a raiz da palavra.",
+      "porque": "A pessoa precisa ver por que o item ficou na lista. Marca que ela não reconhece parece erro."
+    }
+  ],
+  "implementacao": {
+    "trilho_a": {
+      "contrato": "Um span com o texto; o script da página põe um mark em cada trecho que casa, sem maiúscula nem acento.",
+      "raiz": ".ucam-site-highlight",
+      "variaveis": [
+        "--ucam-site-color-surface-brand-soft"
+      ]
+    },
+    "trilho_b": "sites/ui/projects/site-ui/src/lib/highlight/highlight.ts — span[ucamSiteHighlight]. Entradas: text, term."
+  }
+}

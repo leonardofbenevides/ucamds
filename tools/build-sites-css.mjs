@@ -2568,6 +2568,208 @@ ${acima('grade-completa')} {
   margin-block-start: ${V('space-inline-sm')};
 }
 
+/* -------------------------------------------------------------- search --- */
+/* Contrato: sites/spec/components/search.json. A busca de uma lista do site
+ * (notícias, editais): os campos numa faixa entre fios, e embaixo os filtros
+ * aplicados, cada um com o seu x, e a contagem. A fileira de baixo está sempre
+ * no documento (é a região que o leitor de tela escuta) e só ocupa lugar
+ * quando tem o que mostrar. */
+.ucam-site-search {
+  display: grid;
+  margin: 0;
+}
+.ucam-site-search__campos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: ${V('space-stack-sm')} ${V('space-gutter-sm')};
+  padding-block: ${V('space-stack-md')};
+  border-block: 1px solid ${V('color-border-subtle')};
+}
+.ucam-site-search__campos > * {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+/* O primeiro campo é o texto: ele cresce; os outros (o ano) ficam do tamanho
+ * do que dizem. */
+.ucam-site-search__campos > :first-child {
+  flex: 1 1 min(100%, 20rem);
+  max-inline-size: 34rem;
+}
+.ucam-site-search__aplicados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ${V('space-inline-sm')};
+}
+.ucam-site-search__aplicados:has(> .ucam-site-search__aplicado),
+.ucam-site-search__aplicados:has(> .ucam-site-search__resultado:not(:empty)) {
+  margin-block-start: ${V('space-stack-sm')};
+}
+.ucam-site-search__aplicados:focus-visible {
+  outline-offset: ${V('space-inline-xs')};
+}
+.ucam-site-search__aplicado {
+  display: inline-flex;
+  align-items: center;
+  gap: ${V('space-inline-xs')};
+  min-block-size: ${V('size-control-md')};
+  padding-inline: ${V('space-stack-sm')} ${V('space-inline-sm')};
+  border: 1px solid ${V('color-border-strong')};
+  border-radius: ${V('radius-pill')};
+  background: transparent;
+  color: ${V('color-text-primary')};
+  font-family: ${V('font-body')};
+  font-size: ${V('typography-caption-font-size')};
+  line-height: ${V('typography-caption-line-height')};
+  cursor: pointer;
+  transition: border-color ${V('motion-duration-state')} ${V('motion-easing-standard')};
+}
+.ucam-site-search__aplicado:hover {
+  border-color: ${V('color-border-focus')};
+}
+.ucam-site-search__dimensao {
+  color: ${V('color-text-secondary')};
+}
+.ucam-site-search__aplicado > .ic {
+  inline-size: ${V('size-icon-sm')};
+  block-size: ${V('size-icon-sm')};
+  color: ${V('color-text-secondary')};
+}
+.ucam-site-search__resultado {
+  margin: 0;
+  color: ${V('color-text-secondary')};
+  font-size: ${V('typography-caption-font-size')};
+  line-height: ${V('typography-caption-line-height')};
+}
+.ucam-site-search__resultado:not(:first-child) {
+  margin-inline-start: ${V('space-inline-sm')};
+}
+
+/* ----------------------------------------------------------- highlight --- */
+/* Contrato: sites/spec/components/highlight.json. O termo buscado, marcado no
+ * título que o contém. Fundo suave da marca, texto na cor de quem o rodeia:
+ * no hover do link, a marca acompanha a cor do link. */
+.ucam-site-highlight {
+  display: inline;
+}
+.ucam-site-highlight__marca {
+  background: ${V('color-surface-brand-soft')};
+  color: inherit;
+  border-radius: ${V('radius-check')};
+}
+
+/* ----------------------------------------------------------- link-list --- */
+/* Contrato: sites/spec/components/link-list.json. Publicações e arquivos, um
+ * por linha, sobre fios: a data à esquerda quando há, o título, e o que se
+ * sabe dele (o formato, a unidade). O alvo é a linha inteira, pelo link
+ * esticado. Título em tinta de texto; a cor do link só no hover. */
+.ucam-site-link-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ucam-site-link-list__item {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: ${V('space-inline-xs')} ${V('space-gutter-sm')};
+  min-inline-size: 0;
+  padding-block: ${V('space-stack-sm')};
+  border-block-start: 1px solid ${V('color-border-subtle')};
+}
+.ucam-site-link-list:not(.ucam-site-link-list--colunas) > .ucam-site-link-list__item:last-child {
+  border-block-end: 1px solid ${V('color-border-subtle')};
+}
+.ucam-site-link-list__data {
+  flex: 0 0 6.5rem;
+  color: ${V('color-text-secondary')};
+  font-size: ${V('typography-caption-font-size')};
+  line-height: ${V('typography-caption-line-height')};
+  font-variant-numeric: tabular-nums;
+}
+.ucam-site-link-list__corpo {
+  display: grid;
+  gap: ${V('space-inline-xs')};
+  flex: 1 1 min(100%, 16rem);
+  min-inline-size: 0;
+}
+.ucam-site-link-list__titulo {
+  margin: 0;
+  color: ${V('color-text-primary')};
+  font-size: ${V('typography-body-font-size')};
+  font-weight: ${V('typography-action-font-weight')};
+  line-height: ${V('typography-body-line-height')};
+  overflow-wrap: break-word;
+}
+.ucam-site-link-list__link {
+  color: inherit;
+  text-decoration: none;
+}
+.ucam-site-link-list__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ucam-site-link-list__item:hover .ucam-site-link-list__link {
+  color: ${V('color-text-link-hover')};
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.ucam-site-link-list__link:focus-visible {
+  outline: none;
+}
+.ucam-site-link-list__link:focus-visible::after {
+  outline: ${V('focus-ring-width')} solid ${V('color-border-focus')};
+  outline-offset: ${V('focus-ring-offset')};
+}
+.ucam-site-link-list__link > .ic {
+  inline-size: ${V('size-icon-sm')};
+  block-size: ${V('size-icon-sm')};
+  margin-inline-start: ${V('space-inline-xs')};
+  vertical-align: -0.125em;
+  color: ${V('color-text-secondary')};
+}
+.ucam-site-link-list__meta {
+  margin: 0;
+  color: ${V('color-text-secondary')};
+  font-size: ${V('typography-caption-font-size')};
+  line-height: ${V('typography-caption-line-height')};
+}
+.ucam-site-link-list--colunas {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  column-gap: ${V('space-gutter')};
+}
+
+/* ------------------------------------------------------------ skeleton --- */
+/* Contrato: sites/spec/components/skeleton.json. O lugar de um texto que
+ * ainda está chegando: linhas cinza, a última mais curta. Pulsa devagar só
+ * para quem não pediu menos movimento. */
+.ucam-site-skeleton {
+  display: grid;
+  gap: ${V('space-stack-xs')};
+  margin: 0;
+}
+.ucam-site-skeleton__linha {
+  display: block;
+  block-size: 1em;
+  border-radius: ${V('radius-check')};
+  background: ${V('color-surface-sunken')};
+}
+.ucam-site-skeleton__linha:last-child:not(:nth-child(2)) {
+  inline-size: 60%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ucam-site-skeleton__linha {
+    animation: ucam-site-pulso 1.6s ${V('motion-easing-standard')} infinite alternate;
+  }
+}
+@keyframes ucam-site-pulso {
+  to { opacity: 0.45; }
+}
+
 /* --------------------------------------------------------- testimonial --- */
 /* Contrato: sites/spec/components/testimonial.json. Uma figure: a fala e
  * quem falou. Sem estrelas. */

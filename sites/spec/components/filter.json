@@ -160,6 +160,11 @@
       "componente": "checkbox",
       "diferenca": "O Filter escolhe UMA opção por vez, numa fileira à vista; a Checkbox soma várias, num grupo com legenda.",
       "escolha": "Recorte rápido com uma escolha é filter; filtros avançados que se somam são checkbox."
+    },
+    {
+      "componente": "search",
+      "diferenca": "A search recorta por texto e por ano e mostra o que está aplicado; o filter escolhe uma categoria entre poucas, sempre à vista.",
+      "escolha": "Poucas categorias fixas, uma por vez: filter. Texto livre e filtros que se somam: search."
     }
   ],
   "implementacao": {

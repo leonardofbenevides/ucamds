@@ -1,0 +1,177 @@
+{
+  "$schema": "../../../spec/schema/component.schema.json",
+  "id": "link-list",
+  "name": "LinkList",
+  "selector": "ucam-site-link-list",
+  "status": "review",
+  "version": "0.1.0",
+  "since": "0.27.0",
+  "category": "conteudo",
+  "description": "Publicações e arquivos, um por linha, sobre fios: a data à esquerda quando há, o título e o que se sabe dele (a unidade, o formato). A linha inteira é o alvo; o título fica em tinta de texto e só ganha a cor do link no hover.",
+  "quando_usar": [
+    "Para editais, resultados, normas e regulamentos: o que não tem foto e se escolhe pelo título e pela data.",
+    "Em colunas, para listas de arquivos curtos que se leem de relance."
+  ],
+  "evidencia": {
+    "origem": "saber-mais (Processo seletivo, Processos seletivos), levantamento de 02/12/2026",
+    "ocorrencias": [
+      {
+        "tela": "saber-mais — Processos seletivos",
+        "rotulo": "lista de publicações",
+        "problema": "linhas à mão com data, título e link esticado"
+      },
+      {
+        "tela": "saber-mais — Processo seletivo",
+        "rotulo": "Editais anteriores",
+        "problema": "ucam-list-item da APLICAÇÃO"
+      },
+      {
+        "tela": "saber-mais — Processo seletivo",
+        "rotulo": "Regulamentos e resoluções",
+        "problema": "terceira lista, em duas colunas, com ícone de download e ucam-link da aplicação"
+      }
+    ],
+    "conclusao": "Três listas de links com a mesma anatomia (data, título, o que é) e três aparências. Uma peça, com a forma em colunas."
+  },
+  "anatomia": [
+    {
+      "parte": "root",
+      "obrigatorio": true,
+      "descricao": "<ul> com nome quando há outra lista na página."
+    },
+    {
+      "parte": "item",
+      "obrigatorio": true,
+      "descricao": "<li> com fio no alto; a última linha também fecha com fio.",
+      "classe": "ucam-site-link-list__item"
+    },
+    {
+      "parte": "data",
+      "obrigatorio": false,
+      "descricao": "<time datetime> em dd/mm/aaaa, antes do título.",
+      "classe": "ucam-site-link-list__data"
+    },
+    {
+      "parte": "corpo",
+      "obrigatorio": true,
+      "descricao": "O título e a linha de baixo.",
+      "classe": "ucam-site-link-list__corpo"
+    },
+    {
+      "parte": "titulo",
+      "obrigatorio": true,
+      "descricao": "O título da publicação, com o link dentro.",
+      "classe": "ucam-site-link-list__titulo"
+    },
+    {
+      "parte": "link",
+      "obrigatorio": true,
+      "descricao": "O link, esticado sobre a linha. Para fora do site, abre em nova aba e diz isso ao leitor de tela.",
+      "classe": "ucam-site-link-list__link"
+    },
+    {
+      "parte": "meta",
+      "obrigatorio": false,
+      "descricao": "O que se sabe do item: a unidade, o formato, o tamanho.",
+      "classe": "ucam-site-link-list__meta"
+    }
+  ],
+  "props": [
+    {
+      "nome": "items",
+      "tipo": "{ label: string; href: string; date?: string; meta?: string; icon?: string }[]",
+      "obrigatorio": true,
+      "descricao": "Os itens, na ordem em que aparecem. date em AAAA-MM-DD; icon é um nome do sprite, depois do título (download para arquivo). Item sem título ou sem destino não entra."
+    },
+    {
+      "nome": "columns",
+      "tipo": "boolean",
+      "default": "false",
+      "descricao": "Em colunas que se repartem sozinhas, sem o fio de fechamento.",
+      "valores": {
+        "true": {
+          "uso": "Normas, regulamentos: arquivos curtos lidos de relance.",
+          "classe": ".ucam-site-link-list--colunas"
+        }
+      }
+    }
+  ],
+  "estados": [
+    "default",
+    "hover"
+  ],
+  "limites": {
+    "regras": [
+      "Uma linha de meta por item.",
+      "Sem foto: com foto é ucam-site-card.",
+      "Até vinte itens por página; mais que isso, ucam-site-pagination."
+    ],
+    "motivo": "A lista vale por se ler de cima a baixo, título por título. Com foto ou com resumo cada linha vira um cartão, e a lista para de ser lista."
+  },
+  "acessibilidade": {
+    "requisitos": [
+      "Lista de verdade, e com aria-label quando há outra na página.",
+      "A data vem antes do título no documento, em <time datetime>.",
+      "Link para fora do site abre em nova aba e diz isso ao leitor de tela.",
+      "O ícone é decorativo: o formato, se importa, vai no texto (PDF)."
+    ],
+    "criterios_wcag": [
+      "1.3.1",
+      "2.4.4",
+      "3.2.5"
+    ]
+  },
+  "conteudo": {
+    "titulo": {
+      "bom": [
+        "Edital 2025 — Mestrado e Doutorado",
+        "Regulamento do programa (PDF)"
+      ],
+      "ruim": [
+        "Clique aqui",
+        "edital_final_v3.pdf"
+      ]
+    },
+    "regras": [
+      "O título diz o que é, não o nome do arquivo.",
+      "O formato vai no título ou na meta quando não é uma página."
+    ]
+  },
+  "exemplos": [
+    {
+      "titulo": "Editais com data",
+      "codigo": "<ul class=\"ucam-site-link-list\" aria-label=\"Editais anteriores\">\n  <li class=\"ucam-site-link-list__item\">\n    <time class=\"ucam-site-link-list__data\" datetime=\"2024-11-04\">04/11/2024</time>\n    <div class=\"ucam-site-link-list__corpo\">\n      <p class=\"ucam-site-link-list__titulo\"><a class=\"ucam-site-link-list__link\" href=\"/processos/edital-2025\">Edital 2025 — Mestrado e Doutorado</a></p>\n      <p class=\"ucam-site-link-list__meta\">Campos dos Goytacazes</p>\n    </div>\n  </li>\n</ul>"
+    }
+  ],
+  "boas_praticas": [
+    {
+      "faca": "Data à esquerda, título à direita, do mais novo ao mais antigo.",
+      "evite": "A data no fim do título, entre parênteses.",
+      "porque": "Quem procura um edital procura pelo ano: a coluna de datas se lê de cima a baixo sem ler os títulos."
+    },
+    {
+      "faca": "Ícone de download só quando é arquivo.",
+      "evite": "Uma seta em toda linha.",
+      "porque": "O ícone distingue o arquivo da página; repetido em tudo, não distingue nada."
+    }
+  ],
+  "vs": [
+    {
+      "componente": "doc-card",
+      "diferenca": "O doc-card é um cartão por documento, com tipo e descrição, para poucos documentos em destaque. A link-list é a lista corrida, uma linha por item.",
+      "escolha": "Três documentos que a pessoa precisa achar: doc-card. Vinte editais em ordem de data: link-list."
+    }
+  ],
+  "implementacao": {
+    "trilho_a": {
+      "contrato": "Uma ul de linhas com fio: time opcional, título com link esticado, meta opcional.",
+      "raiz": ".ucam-site-link-list",
+      "variaveis": [
+        "--ucam-site-color-border-subtle",
+        "--ucam-site-color-text-link-hover",
+        "--ucam-site-typography-caption-font-size"
+      ]
+    },
+    "trilho_b": "sites/ui/projects/site-ui/src/lib/link-list/link-list.ts — ul[ucamSiteLinkList]. Entradas: items, columns."
+  }
+}

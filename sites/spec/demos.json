@@ -596,6 +596,66 @@
           "angular": "<ul ucamSitePeople compact [items]=\"[{ name: 'Carlos Alberto Ramos', lines: ['UCAM'] }, { name: 'Fernanda Lopes', lines: ['UENF'] }, { name: 'Ricardo Teixeira', lines: ['IFF'] }, { name: 'Luiza Martins', lines: ['UFF'] }]\"></ul>"
         }
       ]
+    },
+    "search": {
+      "instalacao": "<link rel=\"stylesheet\" href=\"node_modules/@ucamds/site-css/css/ucam-site.css\">",
+      "principal": {
+        "preview": "<form class='ucam-site-search' role='search' aria-label='Notícias'><div class='ucam-site-search__campos'><div class='ucam-site-input'><label class='ucam-site-input__label' for='busca'>Buscar nas notícias</label><div class='ucam-site-input__control'><input class='ucam-site-input__field' id='busca' type='search' value='cidade'></div></div><div class='ucam-site-input'><label class='ucam-site-input__label' for='ano'>Ano</label><div class='ucam-site-input__control'><select class='ucam-site-input__field' id='ano'><option value=''>Todos os anos</option><option>2024</option><option>2023</option></select></div></div></div><div class='ucam-site-search__aplicados' tabindex='-1' aria-live='polite'><button class='ucam-site-search__aplicado' type='button'><span class='ucam-site-sr-only'>Tirar o filtro </span><span class='ucam-site-search__dimensao'>Busca:</span> cidade<svg class='ic' aria-hidden='true'><use href='#i-x'></use></svg></button><p class='ucam-site-search__resultado'>12 notícias encontradas</p></div></form>",
+        "codigo": "<form class=\"ucam-site-search\" role=\"search\" aria-label=\"Notícias\">\n  <div class=\"ucam-site-search__campos\">\n    <div class=\"ucam-site-input\">\n      <label class=\"ucam-site-input__label\" for=\"busca\">Buscar nas notícias</label>\n      <div class=\"ucam-site-input__control\"><input class=\"ucam-site-input__field\" id=\"busca\" type=\"search\" value=\"cidade\"></div>\n    </div>\n    <div class=\"ucam-site-input\">\n      <label class=\"ucam-site-input__label\" for=\"ano\">Ano</label>\n      <div class=\"ucam-site-input__control\"><select class=\"ucam-site-input__field\" id=\"ano\"><option value=\"\">Todos os anos</option><option>2024</option><option>2023</option></select></div>\n    </div>\n  </div>\n  <div class=\"ucam-site-search__aplicados\" tabindex=\"-1\" aria-live=\"polite\">\n    <button class=\"ucam-site-search__aplicado\" type=\"button\"><span class=\"ucam-site-sr-only\">Tirar o filtro </span><span class=\"ucam-site-search__dimensao\">Busca:</span> cidade<svg class=\"ic\" aria-hidden=\"true\"><use href=\"#i-x\"></use></svg></button>\n    <p class=\"ucam-site-search__resultado\">12 notícias encontradas</p>\n  </div>\n</form>",
+        "angular": "<form ucamSiteSearch label=\"Notícias\" [applied]=\"[{ id: 'busca', dimension: 'Busca', label: 'cidade' }]\" result=\"12 notícias encontradas\">\n  <div ucamSiteField label=\"Buscar nas notícias\" fieldId=\"busca\"><input ucamSiteInput type=\"search\" value=\"cidade\"></div>\n  <div ucamSiteField label=\"Ano\" fieldId=\"ano\"><select ucamSiteInput><option value=\"\">Todos os anos</option><option>2024</option><option>2023</option></select></div>\n</form>"
+      },
+      "exemplos": [
+        {
+          "titulo": "Sem filtro",
+          "descricao": "A fileira de baixo está no documento, vazia, e não ocupa lugar.",
+          "preview": "<form class='ucam-site-search' role='search' aria-label='Processos seletivos'><div class='ucam-site-search__campos'><div class='ucam-site-input'><label class='ucam-site-input__label' for='busca-p'>Buscar nos processos seletivos</label><div class='ucam-site-input__control'><input class='ucam-site-input__field' id='busca-p' type='search'></div></div></div><div class='ucam-site-search__aplicados' tabindex='-1' aria-live='polite'><p class='ucam-site-search__resultado'></p></div></form>",
+          "codigo": "<form class=\"ucam-site-search\" role=\"search\" aria-label=\"Processos seletivos\">\n  <div class=\"ucam-site-search__campos\">\n    <div class=\"ucam-site-input\">\n      <label class=\"ucam-site-input__label\" for=\"busca-p\">Buscar nos processos seletivos</label>\n      <div class=\"ucam-site-input__control\"><input class=\"ucam-site-input__field\" id=\"busca-p\" type=\"search\"></div>\n    </div>\n  </div>\n  <div class=\"ucam-site-search__aplicados\" tabindex=\"-1\" aria-live=\"polite\">\n    <p class=\"ucam-site-search__resultado\"></p>\n  </div>\n</form>",
+          "angular": "<form ucamSiteSearch label=\"Processos seletivos\">\n  <div ucamSiteField label=\"Buscar nos processos seletivos\" fieldId=\"busca-p\"><input ucamSiteInput type=\"search\"></div>\n</form>"
+        }
+      ]
+    },
+    "highlight": {
+      "instalacao": "<link rel=\"stylesheet\" href=\"node_modules/@ucamds/site-css/css/ucam-site.css\">",
+      "principal": {
+        "preview": "<span class='ucam-site-highlight'>Seminário de <mark class='ucam-site-highlight__marca'>Região</mark> e cidade</span>",
+        "codigo": "<span class=\"ucam-site-highlight\">Seminário de <mark class=\"ucam-site-highlight__marca\">Região</mark> e cidade</span>",
+        "angular": "<span ucamSiteHighlight text=\"Seminário de Região e cidade\" term=\"regiao\"></span>"
+      },
+      "exemplos": [
+        {
+          "titulo": "Duas palavras",
+          "descricao": "Cada palavra do termo marca onde casa, em qualquer ordem.",
+          "preview": "<span class='ucam-site-highlight'>Edital de <mark class='ucam-site-highlight__marca'>seleção</mark> do <mark class='ucam-site-highlight__marca'>doutorado</mark> 2025</span>",
+          "codigo": "<span class=\"ucam-site-highlight\">Edital de <mark class=\"ucam-site-highlight__marca\">seleção</mark> do <mark class=\"ucam-site-highlight__marca\">doutorado</mark> 2025</span>",
+          "angular": "<span ucamSiteHighlight text=\"Edital de seleção do doutorado 2025\" term=\"Doutorado selecao\"></span>"
+        }
+      ]
+    },
+    "link-list": {
+      "instalacao": "<link rel=\"stylesheet\" href=\"node_modules/@ucamds/site-css/css/ucam-site.css\">",
+      "principal": {
+        "preview": "<ul class='ucam-site-link-list' aria-label='Editais anteriores'><li class='ucam-site-link-list__item'><time class='ucam-site-link-list__data' datetime='2024-11-04'>04/11/2024</time><div class='ucam-site-link-list__corpo'><p class='ucam-site-link-list__titulo'><a class='ucam-site-link-list__link' href='/processos/edital-2025'>Edital 2025 — Mestrado e Doutorado</a></p><p class='ucam-site-link-list__meta'>Campos dos Goytacazes</p></div></li><li class='ucam-site-link-list__item'><time class='ucam-site-link-list__data' datetime='2024-02-20'>20/02/2024</time><div class='ucam-site-link-list__corpo'><p class='ucam-site-link-list__titulo'><a class='ucam-site-link-list__link' href='/processos/resultado-2024'>Resultado final da seleção 2024</a></p></div></li></ul>",
+        "codigo": "<ul class=\"ucam-site-link-list\" aria-label=\"Editais anteriores\">\n  <li class=\"ucam-site-link-list__item\">\n    <time class=\"ucam-site-link-list__data\" datetime=\"2024-11-04\">04/11/2024</time>\n    <div class=\"ucam-site-link-list__corpo\">\n      <p class=\"ucam-site-link-list__titulo\"><a class=\"ucam-site-link-list__link\" href=\"/processos/edital-2025\">Edital 2025 — Mestrado e Doutorado</a></p>\n      <p class=\"ucam-site-link-list__meta\">Campos dos Goytacazes</p>\n    </div>\n  </li>\n  <li class=\"ucam-site-link-list__item\">\n    <time class=\"ucam-site-link-list__data\" datetime=\"2024-02-20\">20/02/2024</time>\n    <div class=\"ucam-site-link-list__corpo\">\n      <p class=\"ucam-site-link-list__titulo\"><a class=\"ucam-site-link-list__link\" href=\"/processos/resultado-2024\">Resultado final da seleção 2024</a></p>\n    </div>\n  </li>\n</ul>",
+        "angular": "<ul ucamSiteLinkList aria-label=\"Editais anteriores\" [items]=\"[\n  { label: 'Edital 2025 — Mestrado e Doutorado', href: '/processos/edital-2025', date: '2024-11-04', meta: 'Campos dos Goytacazes' },\n  { label: 'Resultado final da seleção 2024', href: '/processos/resultado-2024', date: '2024-02-20' }\n]\"></ul>"
+      },
+      "exemplos": [
+        {
+          "titulo": "Arquivos em colunas",
+          "descricao": "Normas e regulamentos: sem data, com o ícone de download e o aviso de nova aba.",
+          "preview": "<ul class='ucam-site-link-list ucam-site-link-list--colunas' aria-label='Regulamentos e resoluções'><li class='ucam-site-link-list__item'><div class='ucam-site-link-list__corpo'><p class='ucam-site-link-list__titulo'><a class='ucam-site-link-list__link' href='https://exemplo.edu.br/regulamento.pdf' target='_blank' rel='noopener noreferrer'>Regulamento do programa (PDF)<svg class='ic' aria-hidden='true'><use href='#i-download'></use></svg><span class='ucam-site-sr-only'> (abre em nova aba)</span></a></p></div></li><li class='ucam-site-link-list__item'><div class='ucam-site-link-list__corpo'><p class='ucam-site-link-list__titulo'><a class='ucam-site-link-list__link' href='https://exemplo.edu.br/bolsas.pdf' target='_blank' rel='noopener noreferrer'>Resolução das bolsas (PDF)<svg class='ic' aria-hidden='true'><use href='#i-download'></use></svg><span class='ucam-site-sr-only'> (abre em nova aba)</span></a></p></div></li></ul>",
+          "codigo": "<ul class=\"ucam-site-link-list ucam-site-link-list--colunas\" aria-label=\"Regulamentos e resoluções\">\n  <li class=\"ucam-site-link-list__item\">\n    <div class=\"ucam-site-link-list__corpo\">\n      <p class=\"ucam-site-link-list__titulo\"><a class=\"ucam-site-link-list__link\" href=\"https://exemplo.edu.br/regulamento.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Regulamento do programa (PDF)<svg class=\"ic\" aria-hidden=\"true\"><use href=\"#i-download\"></use></svg><span class=\"ucam-site-sr-only\"> (abre em nova aba)</span></a></p>\n    </div>\n  </li>\n  <li class=\"ucam-site-link-list__item\">\n    <div class=\"ucam-site-link-list__corpo\">\n      <p class=\"ucam-site-link-list__titulo\"><a class=\"ucam-site-link-list__link\" href=\"https://exemplo.edu.br/bolsas.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Resolução das bolsas (PDF)<svg class=\"ic\" aria-hidden=\"true\"><use href=\"#i-download\"></use></svg><span class=\"ucam-site-sr-only\"> (abre em nova aba)</span></a></p>\n    </div>\n  </li>\n</ul>",
+          "angular": "<ul ucamSiteLinkList columns aria-label=\"Regulamentos e resoluções\" [items]=\"[\n  { label: 'Regulamento do programa (PDF)', href: 'https://exemplo.edu.br/regulamento.pdf', icon: 'download' },\n  { label: 'Resolução das bolsas (PDF)', href: 'https://exemplo.edu.br/bolsas.pdf', icon: 'download' }\n]\"></ul>"
+        }
+      ]
+    },
+    "skeleton": {
+      "instalacao": "<link rel=\"stylesheet\" href=\"node_modules/@ucamds/site-css/css/ucam-site.css\">",
+      "principal": {
+        "preview": "<div class='ucam-site-skeleton' aria-busy='true'><p class='ucam-site-sr-only' role='status'>Carregando as produções.</p><span class='ucam-site-skeleton__linha' aria-hidden='true'></span><span class='ucam-site-skeleton__linha' aria-hidden='true'></span><span class='ucam-site-skeleton__linha' aria-hidden='true'></span></div>",
+        "codigo": "<div class=\"ucam-site-skeleton\" aria-busy=\"true\">\n  <p class=\"ucam-site-sr-only\" role=\"status\">Carregando as produções.</p>\n  <span class=\"ucam-site-skeleton__linha\" aria-hidden=\"true\"></span>\n  <span class=\"ucam-site-skeleton__linha\" aria-hidden=\"true\"></span>\n  <span class=\"ucam-site-skeleton__linha\" aria-hidden=\"true\"></span>\n</div>",
+        "angular": "<div ucamSiteSkeleton label=\"Carregando as produções.\"></div>"
+      },
+      "exemplos": []
     }
   }
 }

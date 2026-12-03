@@ -165,6 +165,11 @@
       "componente": "card",
       "diferenca": "O cartão de documentos é uma lista que se lê ali mesmo. O Card leva a uma página.",
       "escolha": "Sem destino e com itens a conferir, cartão de documentos."
+    },
+    {
+      "componente": "link-list",
+      "diferenca": "A link-list é a lista corrida, uma linha por item; o doc-card é um cartão por documento, para poucos em destaque.",
+      "escolha": "Três documentos que a pessoa precisa achar: doc-card. Vinte editais em ordem de data: link-list."
     }
   ],
   "implementacao": {

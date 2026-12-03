@@ -39,6 +39,10 @@ import carousel from '../../../../../spec/components/carousel.json';
 import note from '../../../../../spec/components/note.json';
 import people from '../../../../../spec/components/people.json';
 import emptyState from '../../../../../spec/components/empty-state.json';
+import search from '../../../../../spec/components/search.json';
+import highlight from '../../../../../spec/components/highlight.json';
+import linkList from '../../../../../spec/components/link-list.json';
+import skeleton from '../../../../../spec/components/skeleton.json';
 
 export interface Prop {
   nome: string;
@@ -84,6 +88,10 @@ const CONTRATOS: Record<string, unknown> = {
   'note': note,
   'people': people,
   'empty-state': emptyState,
+  'search': search,
+  'highlight': highlight,
+  'link-list': linkList,
+  'skeleton': skeleton,
 };
 
 /**
