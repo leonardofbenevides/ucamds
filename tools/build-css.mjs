@@ -2974,7 +2974,7 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
    * dela iam até a coluna 2 e a coluna 3 — a das ações — sobrava vazia em
    * todas as outras: 72px a menos para cada valor, que quebrava em
    * "Atendimento ao / aluno" com metade da largura livre. */
-  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(:nth-child(1 of :not(.td--selecao))) { grid-column: 2 / -1; }
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))) { grid-column: 2 / -1; }
   .ucam-table tbody tr > :is(th, td) {
     display: block;
     grid-column: 2;
@@ -2982,22 +2982,34 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
     border: 0;
     text-align: start;
     white-space: normal;
+    /* A base dá 1% às células que encolhem ao conteúdo (td--num, td--min) na
+     * tabela em colunas. No cartão esse 1% virava 3px e o valor transbordava
+     * da própria célula: a matrícula começava 14px à esquerda dos outros
+     * valores (Inadimplência a 390px, 02/12/2026). */
+    inline-size: auto;
   }
   /* A célula de seleção mede 1% e a de ações também, para a tabela em
    * colunas; empilhadas, as duas voltam ao tamanho do conteúdo — senão a
    * caixa cai em cima do avatar e as ações espremem contra o nome. */
   .ucam-table tbody tr > .td--selecao { grid-column: 1; grid-row: 1; inline-size: auto; min-inline-size: 1.75rem; padding-block-start: 0.125rem; }
   .ucam-table tbody tr > .td--acoes { grid-column: 3; grid-row: 1; inline-size: auto; justify-self: end; }
+  /* A SETA DE EXPANDIR vai ao canto, como as ações (02/12/2026, passada de
+   * celular). Primeira do tr, ela virava a "primeira célula": ocupava uma
+   * linha sozinha no topo do cartão e empurrava o nome da pessoa para uma
+   * linha rotulada "Aluno", quebrando em duas. */
+  .ucam-table tbody tr > .td--expansor { grid-column: 3; grid-row: 1; inline-size: auto; justify-self: end; }
+  .ucam-table tbody tr > .td--expansor::before { content: none; }
+  .ucam-table tbody tr:has(> .td--expansor) > .td--acoes { grid-row: 2; }
   /* FICHA, não pilha (25/09/2026): rótulo à esquerda e valor à direita na
    * mesma linha. Rótulo em cima e valor embaixo gastava duas linhas por
    * campo, e um registro da fila da isenção chegava a 250px de altura. */
-  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(:nth-child(1 of :not(.td--selecao))) {
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))) {
     display: grid;
     grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
     column-gap: var(--ucam-space-inline-sm);
     align-items: baseline;
   }
-  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes)::before {
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor)::before {
     content: attr(data-label);
     /* O rótulo é texto de interface, não o dado: numa célula de código
      * (.ucam-codigo, a "Origem" da auditoria) ele herdava a mono. */
@@ -3013,39 +3025,74 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
     white-space: normal;
   }
   /* O que a célula carrega vai inteiro para a coluna do valor. */
-  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(:nth-child(1 of :not(.td--selecao))) > * { grid-column: 2; justify-self: start; }
-  .ucam-table tbody tr > :is(th, td):not(.td--selecao):nth-child(1 of :not(.td--selecao)) {
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))) > * { grid-column: 2; justify-self: start; }
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):nth-child(1 of :not(.td--selecao, .td--expansor)) {
     font-weight: var(--ucam-typography-action-font-weight);
   }
-  .ucam-table tbody tr > :is(th, td):not(.td--selecao):nth-child(1 of :not(.td--selecao))::before { content: none; }
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):nth-child(1 of :not(.td--selecao, .td--expansor))::before { content: none; }
   .ucam-table tbody tr > :is(th, td):empty::before { content: none; }
+  /* QUEM DÁ NOME AO CARTÃO É O CABEÇALHO DA LINHA (02/12/2026, passada de
+   * celular). Com th[scope=row] fora da primeira coluna — Processos do
+   * Diploma: número do processo, depois o aluno —, o cartão abria com "—"
+   * em negrito (processo ainda sem número) e o nome do aluno descia rotulado.
+   * O th vai à linha do título; a primeira célula volta a ser um par
+   * rótulo e valor como as outras. */
+  .ucam-table.ucam-table.ucam-table.ucam-table.ucam-table tbody tr:has(> th[scope="row"]) > th[scope="row"] {
+    grid-row: 1;
+    grid-column: 2;
+    display: block;
+    font-weight: var(--ucam-typography-action-font-weight);
+    /* O nome QUEBRA no cartão: a célula vem com white-space:nowrap no style
+     * (para a tabela em colunas) e o botão de ação da linha 1 cortava o nome. */
+    white-space: normal !important;
+    min-inline-size: 0;
+  }
+  .ucam-table.ucam-table.ucam-table.ucam-table.ucam-table tbody tr:has(> th[scope="row"]) > th[scope="row"]::before { content: none; }
+  .ucam-table.ucam-table.ucam-table.ucam-table.ucam-table tbody tr:has(> th[scope="row"]) > td:nth-child(1 of :not(.td--selecao, .td--expansor)) {
+    display: grid;
+    grid-column: 2 / -1;
+    grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+    column-gap: var(--ucam-space-inline-sm);
+    align-items: baseline;
+    font-weight: inherit;
+  }
+  .ucam-table.ucam-table.ucam-table.ucam-table.ucam-table tbody tr:has(> th[scope="row"]) > td:nth-child(1 of :not(.td--selecao, .td--expansor))::before {
+    content: attr(data-label);
+    font-family: var(--ucam-font-body);
+    font-size: var(--ucam-typography-caption-font-size);
+    line-height: var(--ucam-typography-caption-line-height);
+    color: var(--ucam-color-text-secondary);
+    font-weight: var(--ucam-typography-body-font-weight);
+    white-space: normal;
+  }
+  .ucam-table.ucam-table.ucam-table.ucam-table.ucam-table tbody tr:has(> th[scope="row"]) > td:nth-child(1 of :not(.td--selecao, .td--expansor)) > * { grid-column: 2; justify-self: start; }
   /* inline-size: a base dá 1% à célula numérica (tabela em colunas encolhe
    * até o número). Empilhada, esse 1% virava 3px: o valor transbordava para
    * fora da própria célula, saía 16px à esquerda dos outros valores do
    * cartão e o link do número ("5" em análise) ficava com 8px de alvo
    * (isenção a 390px, 28/09/2026). */
-  .ucam-table tbody tr > .td--num { text-align: start; padding: 0; inline-size: auto; }
+  .ucam-table tbody tr > :is(.td--num, .td--min) { text-align: start; padding: 0; inline-size: auto; }
   /* SELETOR SEGMENTADO NA CÉLULA: rótulo em cima, controle na largura do
    * cartão. Ao lado do rótulo ele ganhava 60% do cartão (187px a 390) e a
    * terceira posição — "Pedir documento" na análise da isenção — ficava
    * inteira atrás da rolagem, com o selecionado cortado em "Pe…". O seletor
    * mede 305px e o cartão tem 317: em cima ele cabe. Mesmo seletor comprido
    * da ficha, com o :has() na frente, para vencer a regra de duas colunas. */
-  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(:nth-child(1 of :not(.td--selecao))):has(> .ucam-segmented) {
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))):has(> .ucam-segmented) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--ucam-space-inline-xs);
   }
-  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(:nth-child(1 of :not(.td--selecao))):has(> .ucam-segmented) > * { grid-column: 1; }
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))):has(> .ucam-segmented) > * { grid-column: 1; }
   /* PESSOA FORA DA PRIMEIRA CÉLULA (a coordenação de um curso): avatar e
    * nome na MESMA linha do valor. A regra da ficha manda todo filho para a
    * coluna do valor, um embaixo do outro — o avatar ficava sozinho numa
    * linha e o nome caía na seguinte. Três colunas: rótulo, avatar, nome. */
-  .ucam-table tbody tr > :is(th, td).td--pessoa:not(.td--selecao):not(.td--acoes):not(:nth-child(1 of :not(.td--selecao))) {
+  .ucam-table tbody tr > :is(th, td).td--pessoa:not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))) {
     grid-template-columns: minmax(6.5rem, 38%) auto minmax(0, 1fr);
     align-items: center;
   }
-  .ucam-table tbody tr > :is(th, td).td--pessoa:not(.td--selecao):not(.td--acoes):not(:nth-child(1 of :not(.td--selecao))) > .ucam-avatar { grid-column: 2; }
-  .ucam-table tbody tr > :is(th, td).td--pessoa:not(.td--selecao):not(.td--acoes):not(:nth-child(1 of :not(.td--selecao))) > :not(.ucam-avatar) { grid-column: 3; max-inline-size: none; }
+  .ucam-table tbody tr > :is(th, td).td--pessoa:not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))) > .ucam-avatar { grid-column: 2; }
+  .ucam-table tbody tr > :is(th, td).td--pessoa:not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))) > :not(.ucam-avatar) { grid-column: 3; max-inline-size: none; }
   /* tbody na frente: este bloco vem ANTES das regras base da célula na
    * folha, e com a mesma especificidade perderia para elas. */
   .ucam-table tbody .td--pessoa__texto { flex-wrap: wrap; max-inline-size: calc(100% - 1.5rem - var(--ucam-space-inline-sm)); }
@@ -3056,7 +3103,7 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
    * da borda do cartão a 390px (Relatórios, 28/09/2026). */
   .ucam-table tbody .td--pessoa .td--apoio { overflow-wrap: anywhere; }
   .ucam-table tbody .ucam-copiar { position: relative; }
-  .ucam-table tbody tr > td:not(.td--selecao):nth-child(1 of :not(.td--selecao)):has(> .ucam-card__titulo) { min-inline-size: 0; }
+  .ucam-table tbody tr > td:not(.td--selecao):nth-child(1 of :not(.td--selecao, .td--expansor)):has(> .ucam-card__titulo) { min-inline-size: 0; }
   /* A linha marcada: o shape de 4px sai da primeira célula (que virou bloco)
    * e vai para a borda ESQUERDA do cartão inteiro (28/09/2026). */
   .ucam-table tbody tr[aria-selected="true"] { position: relative; }
@@ -10637,6 +10684,27 @@ ${contentorAbaixo('indicadores-empilhados', 'indicadores')} {
     box-shadow: inset 0 1px 0 var(--ucam-color-border-subtle);
     padding-block-start: var(--ucam-space-inset-sm);
   }
+}
+/* Degrau do telefone (30rem, o mesmo da tabela em cartões), medido no próprio grupo. */
+${contentorAbaixo('tabela-empilhada', 'indicadores')} {
+  /* CARTÕES EMPILHADOS VIRAM UM CARTÃO SÓ (02/12/2026, passada de celular).
+   * Três cartões soltos de ~115px empurravam a tabela para fora da primeira
+   * tela (Inadimplência, Processos do Diploma a 390px). Empilhados, o vão
+   * entre eles já não separa leitura nenhuma: uma moldura, filete entre as
+   * linhas e recuo vertical menor.
+   *
+   * O grupo é o próprio contêiner 'indicadores', e consulta de contêiner não
+   * estiliza o contêiner: a moldura é feita pelos FILHOS (borda de cada um,
+   * canto só nas pontas) e o vão do grupo se fecha por margem negativa, com
+   * 1px a mais para os filetes se sobreporem. */
+  .ucam-stats.ucam-stats--cartoes > .ucam-stat.ucam-stat {
+    flex-basis: 100%;
+    border-radius: 0;
+    padding-block: var(--ucam-space-inset-sm);
+  }
+  .ucam-stats.ucam-stats--cartoes > .ucam-stat.ucam-stat + .ucam-stat { margin-block-start: calc(-1 * var(--ucam-stats-gap) - 1px); }
+  .ucam-stats.ucam-stats--cartoes > .ucam-stat.ucam-stat:first-child { border-start-start-radius: var(--ucam-radius-surface); border-start-end-radius: var(--ucam-radius-surface); }
+  .ucam-stats.ucam-stats--cartoes > .ucam-stat.ucam-stat:last-child { border-end-start-radius: var(--ucam-radius-surface); border-end-end-radius: var(--ucam-radius-surface); }
 }
 
 /* INDICADOR DENTRO DE MOLDURA: filetes, não outra moldura.
