@@ -2985,6 +2985,7 @@ ${FN_ANUNCIA}
     if (topo && topo.classList.contains('ucam-timeline__grupo')) topo = topo.nextElementSibling;
     tl.insertBefore(li, topo);
     eco(li);
+    return li;
   }
 
   // sep = ';' dá CSV com aspas (o Excel em pt-BR abre em colunas); sep = TAB
@@ -3816,11 +3817,34 @@ ${FN_ANUNCIA}
     if (qual === 'responder') {
       var campo = (botao.closest('form') || document).querySelector('textarea');
       if (!campo) return;
-      if (!campo.value.trim()) return erroDeCampo(campo, 'Escreva a resposta antes de enviar. Ela vai por e-mail e pelo portal, e não pode ser apagada depois.');
+      if (!campo.value.trim()) return erroDeCampo(campo, botao.getAttribute('data-exige-msg') || 'Escreva a resposta antes de enviar. Ela vai por e-mail e pelo portal, e não pode ser apagada depois.');
       semErroDeCampo(campo);
-      evento('Respondeu ao requerente: ' + campo.value.trim(), 'send');
+      /* OS DOIS LADOS DA CONVERSA (03/12/2026). O mesmo envio serve ao
+       * atendente e ao aluno ("Meu requerimento"): as frases vêm do botão
+       * (data-evento, data-toast) e o padrão é o do atendente. Os anexos
+       * escolhidos ao lado da caixa vão DENTRO do item enviado — é a mensagem
+       * que carrega os arquivos, e a caixa volta vazia para a próxima. */
+      // data-evento="" vale: o aluno é o autor ("Você") e o item é a própria mensagem.
+      var prefixo = botao.hasAttribute('data-evento') ? botao.getAttribute('data-evento') : 'Respondeu ao requerente: ';
+      var itemNovo = evento(prefixo + campo.value.trim(), 'send');
+      var gradeEnvio = (botao.closest('form') || document).querySelector('ul.ucam-anexos[data-anexos]');
+      if (gradeEnvio) {
+        Array.prototype.forEach.call(gradeEnvio.querySelectorAll('.ucam-anexo--recusado'), function (n) { n.remove(); });
+        Array.prototype.forEach.call(gradeEnvio.querySelectorAll('[data-acao="remover-anexo"]'), function (n) { n.remove(); });
+        gradeEnvio.removeAttribute('data-anexos');
+        if (itemNovo && gradeEnvio.children.length) itemNovo.querySelector('.ucam-timeline__conteudo').appendChild(gradeEnvio);
+        else gradeEnvio.remove();
+      }
+      // A situação anda junto (data-selo-novo="Texto|tom") e o pedido
+      // respondido sai da tela ([data-some-ao-responder]).
+      var seloNovo = (botao.getAttribute('data-selo-novo') || '').split('|');
+      if (seloNovo[0]) mudarSelo(document.querySelector('[data-selo-situacao]'), seloNovo[0], seloNovo[1] || 'info');
+      var metaNova = botao.getAttribute('data-meta-novo');
+      var meta = metaNova && document.querySelector('[data-meta-estado]');
+      if (meta) meta.textContent = metaNova;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-some-ao-responder]'), function (n) { n.hidden = true; });
       campo.value = '';
-      anuncia('Resposta enviada ao requerente. Ela entrou na atividade.', botao);
+      anuncia(botao.getAttribute('data-toast') || 'Resposta enviada ao requerente. Ela entrou na atividade.', botao);
       return rotuloTemporario(botao, 'Resposta enviada');
     }
 

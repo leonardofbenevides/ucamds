@@ -316,6 +316,107 @@
           }
         },
         {
+          "id": "meu-requerimento",
+          "nome": "Meu requerimento",
+          "perfil": "Aluno",
+          "padrao": "triagem-lista-detalhe",
+          "origem": "Protocolo-v3.0-2026/UX/protocolo-redesign-ux/requerimentos.html — \"Aguardando aluno\" e \"Resposta recebida\"; o backend atual (protocolo-backend-novo) não tem rota para o aluno responder (03/12/2026)",
+          "descricao": "O aluno vê o que a Secretaria pediu, responde na mesma página, com anexo, e acompanha o requerimento. É o outro lado do \"Pedir ao aluno\" da Caixa de entrada.",
+          "usa": [
+            "ucam-alert",
+            "ucam-anexo",
+            "ucam-app-shell",
+            "ucam-badge",
+            "ucam-button",
+            "ucam-compositor",
+            "ucam-page-header",
+            "ucam-description-list",
+            "ucam-icon",
+            "ucam-timeline"
+          ],
+          "problemas": [
+            "O \"Pedir ao aluno\" da Caixa de entrada pausa o prazo e manda o requerimento para Aguardando aluno, e não havia tela em que o aluno visse o pedido nem respondesse: o fluxo parava do lado de lá."
+          ],
+          "notas": [
+            "Tela do Portal Universitário, com o aluno na conta, como o acompanhamento da Isenção. A situação está no cabeçalho com o nome que vale para quem lê: \"Aguardando você\" é o \"Aguardando aluno\" do atendente (ADR-029).",
+            "O pedido abre a tela e a caixa de resposta vem logo abaixo dele: o pedido e a resposta no mesmo lugar. É o Compositor, e não um campo com botões embaixo, porque o texto sai da tela e vira um item da atividade.",
+            "Enviado: o item entra no topo da atividade com os anexos dentro dele, o selo vai a Em análise, o aviso do pedido some e o cabeçalho diz que o prazo voltou a correr.",
+            "A atividade mostra ao aluno o que é dele: o pedido, o encaminhamento entre setores sem a nota interna, a própria mensagem e o registro do sistema. O despacho de um setor para outro não é texto para o requerente."
+          ],
+          "regras_negocio": [
+            {
+              "situacao": "aberta",
+              "regra": "O aluno responde pelo Portal. Falta decidir: o backend atual não tem rota para isso — o \"responder\" que existe é de setor para setor.",
+              "decide": "TI (dono do SIGU)"
+            },
+            {
+              "situacao": "proposta",
+              "regra": "Responder devolve o requerimento a Em análise, no setor que pediu, e o prazo volta a correr de onde parou.",
+              "decide": "Secretaria acadêmica"
+            },
+            {
+              "situacao": "proposta",
+              "regra": "O anexo da resposta é PDF, JPG ou PNG de até 10 MB, os mesmos formatos e o mesmo limite da abertura.",
+              "decide": "TI (dono do SIGU)"
+            },
+            {
+              "situacao": "proposta",
+              "regra": "O aluno não vê a nota interna de um encaminhamento entre setores: vê só para onde o requerimento foi.",
+              "decide": "Secretaria acadêmica"
+            }
+          ],
+          "preview": "<div class='ucam-viewbar'><div class='ucam-viewbar__fileira ucam-viewbar__fileira--trilha'><nav class='ucam-trilha' aria-label='Trilha'><ol><li><a href='#/templates/portal/grade-modulos'>Meus sistemas</a><span class='ucam-trilha__sep' aria-hidden='true'>/</span></li><li><span aria-current='page'>Revisão de nota</span></li></ol></nav></div><div class='ucam-viewbar__fileira'><h2 class='ucam-viewbar__titulo'>Revisão de nota</h2><span class='ucam-badge ucam-badge--warning' data-selo-situacao><span class='ucam-badge__ponto' aria-hidden='true'></span>Aguardando você</span><span class='ucam-viewbar__meta' data-meta-estado>Protocolo <span class='ucam-id'>2026-0311</span> · prazo pausado até você responder</span><span class='ucam-viewbar__folga'></span></div></div><div class='ucam-corpo'><div class='ucam-stack ucam-stack--lg'><div class='ucam-alert ucam-alert--warning' data-some-ao-responder><svg class='ic' aria-hidden='true'><use href='#i-circlePause'/></svg><div class='ucam-alert__corpo'><strong>A Secretaria Acadêmica pediu (03/09/2026):</strong> a folha de respostas da AV2 inteira, frente e verso. O prazo do requerimento fica pausado até você responder.</div></div><form class='ucam-field' onsubmit='return false'><label class='ucam-field__label' for='mr-resposta'>Sua resposta</label><div class='ucam-compositor'><textarea class='ucam-compositor__campo' id='mr-resposta' rows='3' placeholder='A Secretaria Acadêmica lê este texto no requerimento.'></textarea><div class='ucam-compositor__barra'><span class='ucam-field__hint' id='mr-regra'>PDF, JPG ou PNG de até 10 MB.</span><div class='ucam-compositor__acoes'><button class='ucam-btn ucam-btn--ghost' type='button' aria-describedby='mr-regra' data-fluxo='c' data-acao='anexar' data-accept='.pdf,.jpg,.png' data-max-size='10485760'><svg class='ic' aria-hidden='true'><use href='#i-paperclip'/></svg> Anexar</button><button class='ucam-btn ucam-btn--primary' type='button' data-fluxo='c' data-acao='responder' data-evento='' data-selo-novo='Em análise|info' data-meta-novo='Respondido agora · o prazo voltou a correr' data-toast='Resposta enviada à Secretaria Acadêmica. O prazo voltou a correr.' data-exige-msg='Escreva a resposta antes de enviar. É o texto que a Secretaria Acadêmica lê.'><svg class='ic' aria-hidden='true'><use href='#i-send'/></svg> Enviar resposta</button></div></div></div></form><section class='ucam-section' aria-labelledby='mr-dados-t'><h3 class='ucam-section__title' id='mr-dados-t'>Seu requerimento</h3><dl class='ucam-descricao ucam-descricao--3'><div class='ucam-descricao__par'><dt class='ucam-descricao__rotulo'>Natureza</dt><dd class='ucam-descricao__valor'>Acadêmico</dd></div><div class='ucam-descricao__par'><dt class='ucam-descricao__rotulo'>Tipo</dt><dd class='ucam-descricao__valor'>Revisão de nota</dd></div><div class='ucam-descricao__par'><dt class='ucam-descricao__rotulo'>Setor atual</dt><dd class='ucam-descricao__valor'>Secretaria Acadêmica</dd></div><div class='ucam-descricao__par'><dt class='ucam-descricao__rotulo'>Unidade</dt><dd class='ucam-descricao__valor'>Campos</dd></div><div class='ucam-descricao__par'><dt class='ucam-descricao__rotulo'>Aberto em</dt><dd class='ucam-descricao__valor'><time datetime='2026-09-01T09:08'>01/09/2026 09:08</time></dd></div></dl></section><section class='ucam-section' aria-labelledby='mr-ativ-t'><h3 class='ucam-section__title' id='mr-ativ-t'>Atividade</h3><ol class='ucam-timeline'><li class='ucam-timeline__item'><span class='ucam-timeline__trilho' aria-hidden='true'><span class='ucam-timeline__no ucam-timeline__no--warning'><svg class='ic' aria-hidden='true'><use href='#i-circlePause'/></svg></span><span class='ucam-timeline__linha'></span></span><div class='ucam-timeline__conteudo'><p class='ucam-timeline__cabecalho'><span class='ucam-timeline__autor'>Secretaria Acadêmica</span><time class='ucam-timeline__tempo' datetime='2026-09-03T11:40'>há 1 hora</time></p><p class='ucam-timeline__corpo ucam-timeline__corpo--mensagem'>Envie a folha de respostas da AV2 inteira, frente e verso. A imagem que veio mostra só a questão 4, e a revisão confere a prova toda.</p></div></li><li class='ucam-timeline__item'><span class='ucam-timeline__trilho' aria-hidden='true'><span class='ucam-timeline__no'><svg class='ic' aria-hidden='true'><use href='#i-send'/></svg></span><span class='ucam-timeline__linha'></span></span><div class='ucam-timeline__conteudo'><p class='ucam-timeline__cabecalho'><span class='ucam-timeline__autor'>Coordenação de Engenharia de Produção</span><time class='ucam-timeline__tempo' datetime='2026-09-03T09:20'>há 4h</time></p><p class='ucam-timeline__corpo'>Encaminhou o requerimento à Secretaria Acadêmica.</p></div></li><li class='ucam-timeline__item'><span class='ucam-timeline__trilho' aria-hidden='true'><span class='ucam-timeline__no ucam-timeline__no--info'><svg class='ic' aria-hidden='true'><use href='#i-messageSquare'/></svg></span><span class='ucam-timeline__linha'></span></span><div class='ucam-timeline__conteudo'><p class='ucam-timeline__cabecalho'><span class='ucam-timeline__autor'>Você</span><time class='ucam-timeline__tempo' datetime='2026-09-01T09:08'>há 2 dias</time></p><p class='ucam-timeline__corpo ucam-timeline__corpo--mensagem'>Solicito revisão da nota da AV2 de Cálculo III: identifiquei divergência entre o gabarito e a correção da questão 4. Anexei o comprovante da prova.</p><ul class='ucam-anexos' aria-label='Anexos da solicitação' style='margin-block-start:.5rem'><li class='ucam-anexo'><span class='ucam-anexo__figura' aria-hidden='true'><svg class='ic' aria-hidden='true'><use href='#i-fileText'/></svg></span><span class='ucam-anexo__corpo'><button class='ucam-anexo__nome' type='button' title='prova-av2-calculo3.pdf' aria-describedby='mr-ax1' data-fluxo='c' data-acao='baixar-anexo'>prova-av2-calculo3.pdf</button><span class='ucam-anexo__apoio' id='mr-ax1'>PDF · 1,1 MB</span></span><svg class='ic ucam-anexo__indicio' aria-hidden='true'><use href='#i-download'/></svg></li><li class='ucam-anexo'><span class='ucam-anexo__figura' aria-hidden='true'><svg class='ic' aria-hidden='true'><use href='#i-image'/></svg></span><span class='ucam-anexo__corpo'><button class='ucam-anexo__nome' type='button' title='questao-4-correcao.jpg' aria-describedby='mr-ax2' data-fluxo='c' data-acao='baixar-anexo'>questao-4-correcao.jpg</button><span class='ucam-anexo__apoio' id='mr-ax2'>JPG · 640 KB</span></span><svg class='ic ucam-anexo__indicio' aria-hidden='true'><use href='#i-download'/></svg></li></ul></div></li><li class='ucam-timeline__item'><span class='ucam-timeline__trilho' aria-hidden='true'><span class='ucam-timeline__no ucam-timeline__no--success'><svg class='ic' aria-hidden='true'><use href='#i-check'/></svg></span></span><div class='ucam-timeline__conteudo'><p class='ucam-timeline__cabecalho'><span class='ucam-timeline__autor'>Sistema</span><span class='ucam-timeline__papel'>Automático</span><time class='ucam-timeline__tempo' datetime='2026-09-01T09:08'>há 2 dias</time></p><p class='ucam-timeline__corpo'>Requerimento aberto no balcão. Foi para a Coordenação de Engenharia de Produção, destino do tipo Revisão de nota.</p></div></li></ol></section></div></div>",
+          "codigo": "<ucam-app-shell systemName=\"Portal Universitário\" [user]=\"aluno()\">\n  <ucam-page-header [title]=\"req().tipo\" [description]=\"'Protocolo ' + req().protocolo\">\n    <ucam-badge [tone]=\"situacao().tom\">{{ situacao().rotulo }}</ucam-badge>\n  </ucam-page-header>\n\n  @if (req().pedido; as pedido) {\n    <ucam-alert tone=\"warning\" [title]=\"pedido.setor + ' pediu'\">{{ pedido.texto }}</ucam-alert>\n  }\n  <ucam-compositor label=\"Sua resposta\" placeholder=\"A Secretaria Acadêmica lê este texto no requerimento.\"\n    submitLabel=\"Enviar resposta\" [attach]=\"true\" [busy]=\"enviando()\"\n    [(value)]=\"resposta\" (attachClick)=\"anexar()\" (enviar)=\"responder($event)\" />\n\n  <ucam-description-list [columns]=\"3\" [items]=\"dados()\" />\n  <ucam-timeline [items]=\"atividade()\" />\n</ucam-app-shell>\n\n// responder(texto): envia texto + anexos, devolve o requerimento a Em análise e põe o item na atividade.",
+          "shell": {
+            "largura": "larga",
+            "sistema": "Portal Universitário",
+            "campus": "Campos",
+            "semNav": true,
+            "inicioProjeto": "portal",
+            "rail": null,
+            "navAtivo": null,
+            "busca": null,
+            "navAcao": null,
+            "usuario": "Rafael Augusto Cordeiro",
+            "notificacoes": 1,
+            "notificacoesItens": [
+              {
+                "titulo": "A Secretaria Acadêmica pediu a folha de respostas da AV2",
+                "quando": "há 1 hora",
+                "icone": "circlePause",
+                "tela": "meu-requerimento"
+              }
+            ]
+          },
+          "fluxos": {
+            "acoes": [
+              {
+                "rotulo": "Enviar resposta",
+                "classe": "c",
+                "efeito": "Sem texto, erro no campo dizendo quem lê. Com texto: o item entra no topo da atividade, com os anexos escolhidos dentro dele; o selo vai a Em análise, o aviso do pedido some, o cabeçalho diz que o prazo voltou a correr, e a resposta é anunciada. Ctrl + Enter faz o mesmo."
+              },
+              {
+                "rotulo": "Anexar",
+                "classe": "c",
+                "efeito": "Abre o seletor (PDF, JPG ou PNG de até 10 MB). O arquivo entra como tile ao lado da caixa; o recusado fica, com o motivo."
+              },
+              {
+                "rotulo": "Baixar (×2)",
+                "classe": "c",
+                "efeito": "Anuncia o download do anexo."
+              },
+              {
+                "rotulo": "Meus sistemas (trilha)",
+                "classe": "a",
+                "efeito": "Volta à grade do Portal."
+              }
+            ],
+            "chega_de": [
+              "notificação do Portal \"A Secretaria Acadêmica pediu…\", disparada pelo Pedir ao aluno de protocolo/analise-requerimento"
+            ]
+          }
+        },
+        {
           "id": "gerencial",
           "nome": "Painel gerencial",
           "padrao": "painel-indicadores",
