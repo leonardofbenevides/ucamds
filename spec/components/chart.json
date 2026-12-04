@@ -112,7 +112,7 @@
         },
         "scatter": {
           "uso": "A relação entre duas medidas, um ponto por linha da tabela: frequência × média por turma. A série 1 é o eixo x e a série 2, o y.",
-          "limite": "Duas séries exatamente. Os eixos não começam em zero, porque ali o que se lê é posição e não comprimento. Não é eixo duplo: cada medida tem o seu eixo, um no x e o outro no y. Agrupar pontos por cor cai no teto de três, o das formas em que toda cor se compara com toda."
+          "limite": "Duas séries exatamente. Os eixos não começam em zero, porque ali o que se lê é posição e não comprimento. Não é eixo duplo: cada medida tem o seu eixo, um no x e o outro no y. Agrupar pontos por cor cai no teto de três, o das formas em que toda cor se compara com toda. Desde 03/12/2026 (Análise de metas) a média do eixo y sai como linha tracejada cinza com o valor na ponta, a partir de três pontos; o fio de grade é só horizontal, em quatro degraus, e os dois eixos têm folga de 15% nas pontas, para nenhum ponto encostar na borda."
         },
         "dumbbell": {
           "uso": "Antes › depois por item: a taxa de rematrícula de cada curso no semestre passado e neste. A série 1 é o antes, em cinza de contexto; a série 2 é o depois, na cor do slot 1; um fio liga os dois.",

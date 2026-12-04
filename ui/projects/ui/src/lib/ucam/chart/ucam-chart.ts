@@ -482,25 +482,36 @@ export class UcamChart {
   private opcaoDispersao(): ZardChartOptionOverride {
     const [sx, sy] = this.series();
     if (!sx || !sy) return {};
+    // Como no Trilho A (03/12/2026): só o fio horizontal, folga de 15% nas
+    // pontas e a média do eixo y como referência tracejada, com o valor escrito.
     const eixo = (s: UcamChartSeries, extra: Record<string, unknown>) => ({
-      type: 'value' as const, scale: true, show: true, name: s.name + (s.unit ? ` (${s.unit})` : ''), nameLocation: 'middle' as const,
+      type: 'value' as const, scale: true, show: true, boundaryGap: ['15%', '15%'] as [string, string],
+      name: s.name + (s.unit ? ` (${s.unit})` : ''), nameLocation: 'middle' as const,
       nameTextStyle: { color: TINTA }, splitLine: { lineStyle: { color: FIO } }, axisLine: { show: false }, axisTick: { show: false },
       axisLabel: { show: true, color: TINTA, formatter: this.formatoDe(s) }, ...extra,
     });
     const pontos = this.data()
       .map((l) => ({ name: String(l[this.categoryKey()] ?? ''), value: [this.valor(l, sx.key), this.valor(l, sy.key)] }))
       .filter((p) => p.value[0] !== null && p.value[1] !== null);
+    const mediaY = pontos.length ? pontos.reduce((t, p) => t + Number(p.value[1]), 0) / pontos.length : null;
+    const media = mediaY === null || pontos.length < 3 ? {} : {
+      markLine: { silent: true, symbol: 'none', animation: false,
+        lineStyle: { color: CINZA, width: 1, type: [4, 4] },
+        label: { position: 'end' as const, distance: 8, color: TINTA,
+          formatter: `média ${this.formatoDe(sy)(Math.round(mediaY * 10) / 10)}` },
+        data: [{ yAxis: mediaY }] },
+    };
     return {
-      grid: { left: 40, right: 16, top: 16, bottom: 28 },
-      xAxis: eixo(sx, { nameGap: 28 }),
-      yAxis: eixo(sy, { nameGap: 36, nameRotate: 90 }),
+      grid: { left: 40, right: 96, top: 16, bottom: 28 },
+      xAxis: eixo(sx, { nameGap: 28, splitLine: { show: false }, axisLine: { show: true, lineStyle: { color: FIO } } }),
+      yAxis: eixo(sy, { nameGap: 36, nameRotate: 90, splitNumber: 4 }),
       tooltip: {
         formatter: (p: unknown) => {
           const { name, value } = p as { name: string; value: [number, number] };
           return `<b>${name}</b><br>${sx.name}: ${this.formatoDe(sx)(value[0])}<br>${sy.name}: ${this.formatoDe(sy)(value[1])}`;
         },
       },
-      series: [{ type: 'scatter' as const, symbolSize: 12, data: pontos,
+      series: [{ type: 'scatter' as const, symbolSize: 12, data: pontos, ...media,
         itemStyle: { color: cor(1), borderColor: SUPERFICIE, borderWidth: 2, opacity: 0.9 },
         // Até oito pontos, cada um leva o nome; acima disso o nome vira ruído.
         label: { show: pontos.length <= 8, position: 'right' as const, distance: 6, formatter: '{b}', color: TINTA },

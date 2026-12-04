@@ -274,8 +274,8 @@ const LOGO_FAIXA = `url("data:image/svg+xml,${readFileSync(join(ROOT, 'site/src/
  *
  * É uma página gerada, e não uma tela de templates.json: o texto vive no guia,
  * que tem portão próprio (check-guias), e escrevê-lo duas vezes seria ter dois
- * manuais que discordam. Por tarefa, como o guia: uma seção por tela, título à
- * esquerda e passos à direita (seção lateral, ADR-055). */
+ * manuais que discordam. Por tarefa, como o guia: uma seção por tela, título em
+ * cima e passos embaixo (ADR-097). */
 const guias = lerGuias(ROOT);
 const manualDe = (proj) => {
   const g = guias[proj.id];
@@ -308,7 +308,7 @@ const manualDe = (proj) => {
         ? `<div class='ucam-stack ucam-stack--sm'><h4 class='ucam-section__title'>Dúvidas comuns</h4><dl class='ucam-descricao ucam-descricao--1'>${gt.duvidas.map((x) => par(x.pergunta, x.resposta)).join('')}</dl></div>`
         : '';
       return (
-        `<section class='ucam-section ucam-section--lateral' id='${id}' aria-labelledby='${id}-t'>` +
+        `<section class='ucam-section' id='${id}' aria-labelledby='${id}-t'>` +
         `<div class='ucam-stack ucam-stack--sm'><h3 class='ucam-section__title' id='${id}-t'>${esc(t.nome)}</h3>` +
         `<p class='ucam-section__hint'>${esc(gt.objetivo)}</p>` +
         `<a class='ucam-link' href='#/templates/${proj.id}/${t.id}'>Abrir a tela</a></div>` +
@@ -328,7 +328,7 @@ const manualDe = (proj) => {
       `<h2 class='ucam-viewbar__titulo'>Manual de uso</h2><span class='ucam-viewbar__meta'>${secoes.length} ${secoes.length === 1 ? 'tela' : 'telas'}</span>` +
       '</div></div>' +
       "<div class='ucam-corpo'>" +
-      "<section class='ucam-section ucam-section--lateral' aria-labelledby='manual-sistema'>" +
+      "<section class='ucam-section' aria-labelledby='manual-sistema'>" +
       `<div><h3 class='ucam-section__title' id='manual-sistema'>${esc(proj.nome)}</h3></div>` +
       `<div class='ucam-card'><dl class='ucam-descricao ucam-descricao--1'>${par('Para que serve', g.app.para_que)}${g.app.quem ? par('Quem usa', g.app.quem) : ''}</dl></div>` +
       '</section>' +

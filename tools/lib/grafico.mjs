@@ -159,21 +159,37 @@ function grafico() {
      * cor da superfície para os pontos que se sobrepõem. */
     if (tipo === 'scatter') {
       var sx = cfg.series[0], sy = cfg.series[1];
+      /* 03/12/2026, "melhore o gráfico": a dispersão da Análise de metas lia
+       * como grade de planilha — fio vertical a cada 30 inscritos, fio
+       * horizontal a cada 1%, ponto encostado na borda. Agora: só o fio
+       * horizontal, em quatro degraus; folga de 15% nas pontas dos dois
+       * eixos; e a MÉDIA do eixo y como linha de referência tracejada, com o
+       * valor escrito na ponta. É ela que responde "quem está acima e quem
+       * está abaixo do típico", a pergunta que a nota sob o gráfico fazia o
+       * leitor responder de cabeça. */
       var eixo = function (s) {
-        return { type: 'value', scale: true, name: s.nome + (s.unidade ? ' (' + s.unidade + ')' : ''), nameLocation: 'middle',
+        return { type: 'value', scale: true, boundaryGap: ['15%', '15%'], name: s.nome + (s.unidade ? ' (' + s.unidade + ')' : ''), nameLocation: 'middle',
           nameTextStyle: rotulo, splitLine: { lineStyle: { color: fio } }, axisLine: { show: false }, axisTick: { show: false },
           axisLabel: Object.assign({ formatter: function (v) { return fmt(cfg, v, s); } }, rotulo) };
       };
-      base.grid = { left: 28, right: 16, top: 16, bottom: 28, containLabel: true };
-      base.xAxis = Object.assign(eixo(sx), { nameGap: 28 });
-      base.yAxis = Object.assign(eixo(sy), { nameGap: 36, nameRotate: 90 });
+      var pontos = cfg.categorias.map(function (c, i) { return { name: c, value: [sx.dados[i], sy.dados[i]] }; })
+        .filter(function (d) { return d.value[0] != null && d.value[1] != null; });
+      var mediaY = pontos.length ? pontos.reduce(function (t, d) { return t + d.value[1]; }, 0) / pontos.length : null;
+      base.grid = { left: 28, right: 96, top: 16, bottom: 28, containLabel: true };
+      base.xAxis = Object.assign(eixo(sx), { nameGap: 28, splitLine: { show: false },
+        axisLine: { show: true, lineStyle: { color: fio } } });
+      base.yAxis = Object.assign(eixo(sy), { nameGap: 36, nameRotate: 90, splitNumber: 4 });
       base.tooltip.trigger = 'item';
       base.tooltip.formatter = function (p) {
         return '<b>' + p.name + '</b><br>' + sx.nome + ': ' + fmt(cfg, p.value[0], sx) + '<br>' + sy.nome + ': ' + fmt(cfg, p.value[1], sy);
       };
       base.series = [{ type: 'scatter', symbolSize: 12,
-        data: cfg.categorias.map(function (c, i) { return { name: c, value: [sx.dados[i], sy.dados[i]] }; })
-          .filter(function (d) { return d.value[0] != null && d.value[1] != null; }),
+        data: pontos,
+        markLine: mediaY == null || pontos.length < 3 ? undefined : { silent: true, symbol: 'none', animation: false,
+          lineStyle: { color: cinza, width: 1, type: [4, 4] },
+          label: { position: 'end', distance: 8, color: tinta, fontFamily: fonte, fontSize: 12,
+            formatter: 'média ' + fmt(cfg, Math.round(mediaY * 10) / 10, sy) },
+          data: [{ yAxis: mediaY }] },
         itemStyle: { color: foco, borderColor: fundo, borderWidth: 2, opacity: 0.9 },
         // Até oito pontos, cada um leva o nome: sem ele, saber qual curso é
         // qual dependia de passar o mouse. Acima disso o nome vira ruído.

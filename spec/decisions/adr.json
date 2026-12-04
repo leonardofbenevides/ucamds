@@ -1811,6 +1811,23 @@
         "data-table",
         "page-header"
       ]
+    },
+    {
+      "id": "ADR-097",
+      "titulo": "Seção de formulário tem o título em cima, e os campos preenchem o cartão",
+      "status": "aceita",
+      "data": "2026-12-03",
+      "contexto": "Desde a ADR-055 (28/09/2026), formulário longo de seções curtas punha o título numa coluna de até 16rem e o cartão de campos ao lado, como página de configuração. Em 03/12/2026, vendo Nova natureza a 1920px, o Leonardo pediu: \"esse padrão podia ter o label em cima e o resto fill\". A coluna do título comia um sexto da largura, e o cartão de dois campos (Descrição e Quem abre) deixava metade vazia, porque a grade de formulário guardava as quatro trilhas mesmo sem campo para elas.",
+      "decisao": "A variante ucam-section--lateral sai: a seção empilha título, descrição e cartão, e o cartão ocupa a coluna inteira. A grade de formulário passa de auto-fill para auto-fit: com menos campos que trilhas, os campos dividem a largura em vez de deixar trilha vazia. O teto de quatro trilhas e o mínimo de 17rem ficam.",
+      "consequencias": [
+        "As 20 telas que usavam a seção lateral empilham, e a classe saiu do markup delas.",
+        "Dois campos num cartão largo ficam meio a meio; um campo sozinho ocupa a linha, até o teto da grade.",
+        "A ADR-055 perde a seção lateral; a grade de formulário e o teto de quatro trilhas continuam."
+      ],
+      "afeta": [
+        "field",
+        "card"
+      ]
     }
   ]
 }

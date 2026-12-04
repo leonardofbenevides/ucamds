@@ -984,7 +984,10 @@ ${abaixo('controle-deitado')} {
 .ucam-form-grid {
   container: formulario / inline-size;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 17rem), calc((100% - 3 * var(--ucam-space-inline-md)) / 4)), 1fr));
+  /* auto-FIT desde 03/12/2026 (ADR-097): com menos campos que trilhas, os
+   * campos dividem a largura em vez de deixar trilha vazia à direita. Dois
+   * campos num cartão largo ficam meio a meio. */
+  grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 17rem), calc((100% - 3 * var(--ucam-space-inline-md)) / 4)), 1fr));
   grid-auto-flow: row;
   /* 16px ENTRE FILEIRAS, e não 32 (13/10/2026). Cada campo é subgrade de três
    * fileiras (rótulo, controle, apoio) com 8px entre elas: com 32 de grade, do
@@ -1086,22 +1089,12 @@ ${contentorAcima('formulario-3col', 'formulario')} {
   .ucam-form-grid > .ucam-field { display: flex; grid-row: auto; }
 }
 
-/* A SEÇÃO COM TÍTULO AO LADO (.ucam-section--lateral): em formulário longo
- * feito de seções curtas, com o corpo acima de duas-colunas, o título e a
- * descrição vão para uma coluna de até 16rem e o cartão de campos ocupa o
- * resto — o padrão de página de configuração. Corta o bloco título +
- * parágrafo + cartão que se repetia na vertical e usa a largura sem
- * esticar campo. Abaixo, empilha como qualquer seção. */
-${contentorAcima('duas-colunas')} {
-  /* Classe dobrada: .ucam-section (display:flex) vem depois na folha com a
-   * mesma especificidade e desfazia a grade. */
-  .ucam-section.ucam-section--lateral {
-    display: grid;
-    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
-    column-gap: var(--ucam-space-inset-lg);
-    align-items: start;
-  }
-}
+/* A SEÇÃO COM TÍTULO AO LADO (.ucam-section--lateral) saiu em 03/12/2026
+ * (ADR-097). Vendo Nova natureza, o Leonardo pediu "o label em cima e o resto
+ * fill": a coluna de 16rem do título comia um sexto da largura e deixava o
+ * cartão de dois campos com metade vazia. A seção volta a empilhar título e
+ * cartão, e o cartão preenche a coluna. A classe ficou sem regra; as telas
+ * não a usam mais. */
 
 .ucam-field__label {
   font-size: var(--ucam-typography-label-font-size);
