@@ -269,6 +269,23 @@ test('instalar atualiza o que o kit gravou e mantém o que o projeto editou', (t
   assert.equal(readFileSync(agentes, 'utf8'), '# Nossas regras\n');
 });
 
+test('instalar num site grava o AGENTS dos Sites; com a aplicação, o dela', (t) => {
+  const cli = join(KIT, 'bin', 'ucam-ds.mjs');
+  const projeto = (deps, ...args) => {
+    const dir = mkdtempSync(join(tmpdir(), 'ucam-site-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: deps }));
+    execFileSync(process.execPath, [cli, 'instalar', ...args], { cwd: dir, encoding: 'utf8' });
+    return readFileSync(join(dir, 'AGENTS.ucam.md'), 'utf8');
+  };
+  const sites = readFileSync(join(KIT, 'AGENTS.sites.md'), 'utf8');
+  const app = readFileSync(join(KIT, 'AGENTS.md'), 'utf8');
+  assert.equal(projeto({ '@ucamds/site-ui': '1', '@ucamds/site-css': '1' }), sites, 'só pacote dos Sites é site');
+  assert.equal(projeto({ '@ucamds/site-css': '1', '@ucamds/ui': '1' }), app, 'com a aplicação junto, vale o da aplicação');
+  assert.equal(projeto({}, '--site'), sites, '--site manda');
+  assert.equal(projeto({ '@ucamds/site-css': '1' }, '--aplicacao'), app, '--aplicacao manda');
+});
+
 /* ---------------------------------------------------------------- sites --- */
 
 // Até 06/11/2026 o kit não sabia dos Sites: as peças do @ucamds/site-ui não

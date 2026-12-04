@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // CLI do @ucamds/ds-mcp.
 //
-//   npx ucam-ds instalar [--forcar]   liga MCP, skills e AGENTS.md no projeto atual
+//   npx ucam-ds instalar [--forcar] [--site|--aplicacao]
+//                                     liga MCP, skills e AGENTS.md no projeto atual
 //   npx ucam-ds checar <arquivo...>   audita arquivos contra os contratos (sai 1 com erro)
 //   npx ucam-ds versao                diz a versão instalada e se há mais nova publicada
 //   npx ucam-ds mcp                   sobe o servidor MCP em stdio
@@ -39,6 +40,22 @@ function gravarDoKit(caminho, conteudo, rotulo) {
 const manifesto = () => JSON.parse(readFileSync(join(RAIZ, 'package.json'), 'utf8'));
 const versaoDoKit = () => manifesto().version;
 
+/* Site ou aplicação? Até a 0.34 o instalador gravava sempre o AGENTS da
+ * aplicação ("aplicação importa <ucam-*>"), e o agente de um site lia a regra
+ * errada primeiro. O package.json do projeto decide: só pacote dos Sites é
+ * site; --site e --aplicacao mandam. */
+function ehSite() {
+  if (resto.includes('--site')) return true;
+  if (resto.includes('--aplicacao')) return false;
+  try {
+    const p = JSON.parse(readFileSync(join(alvo, 'package.json'), 'utf8'));
+    const deps = Object.keys({ ...p.dependencies, ...p.devDependencies });
+    return deps.some((d) => /^@ucamds\/site-(css|ui)$/.test(d)) && !deps.some((d) => /^@ucamds\/(ui|css|elements)$/.test(d));
+  } catch {
+    return false;
+  }
+}
+
 function instalar() {
   const caminhoServidor = relative(alvo, join(RAIZ, 'mcp', 'server.mjs')).replace(/\\/g, '/');
   console.log(`UCAMDS → ${alvo}`);
@@ -71,7 +88,8 @@ function instalar() {
 
   // 4. AGENTS.md: o do DS entra como arquivo próprio; o do projeto só ganha a referência.
   const agentesDs = join(alvo, 'AGENTS.ucam.md');
-  gravarDoKit(agentesDs, readFileSync(join(RAIZ, 'AGENTS.md'), 'utf8'), 'AGENTS.ucam.md');
+  const site = ehSite();
+  gravarDoKit(agentesDs, readFileSync(join(RAIZ, site ? 'AGENTS.sites.md' : 'AGENTS.md'), 'utf8'), site ? 'AGENTS.ucam.md (UCAMDS Sites)' : 'AGENTS.ucam.md');
   const referencia = '\n\n## Design System da UCAM\n\nToda interface deste projeto segue o UCAMDS. Leia `AGENTS.ucam.md` e use o servidor MCP `ucamds` antes de escrever tela ou componente.\n';
   for (const nome of ['AGENTS.md', 'CLAUDE.md']) {
     const arq = join(alvo, nome);
