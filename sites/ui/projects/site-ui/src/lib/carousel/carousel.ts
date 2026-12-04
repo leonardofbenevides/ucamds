@@ -12,7 +12,7 @@ export class UcamSiteCarouselItem {
 }
 
 /** Marca o título que vai no topo da fileira, à esquerda dos controles. */
-@Directive({ selector: '[ucamSiteCarouselTitulo]' })
+@Directive({ selector: '[ucamSiteCarouselTitulo]', host: { class: 'ucam-site-carousel__titulo' } })
 export class UcamSiteCarouselTitulo {}
 
 /**

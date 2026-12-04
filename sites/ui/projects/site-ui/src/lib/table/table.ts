@@ -10,12 +10,19 @@ export interface UcamSiteTableColumn {
   labelHidden?: boolean;
 }
 
-export type UcamSiteTableCell = string | number | { label: string; href?: string | null; status?: 'aberta' | 'atencao' | null } | null | undefined;
+export type UcamSiteTableCell = string | number | { label: string; href?: string | null; status?: 'open' | 'atencao' | null } | null | undefined;
 
 export interface UcamSiteTableRow {
   cells: Record<string, UcamSiteTableCell>;
   /** O que já passou: o título perde o peso. */
   closed?: boolean;
+}
+
+/** A cor da situação. "open" é o nome do vocabulário de estados; "aberta", o
+ *  da 0.30, ainda é aceito e vira "open". */
+function situacaoDe(s: unknown): string {
+  if (s === 'open' || s === 'aberta') return 'open';
+  return s === 'atencao' ? 'atencao' : '';
 }
 
 const KINDS: readonly UcamSiteTableKind[] = ['text', 'title', 'date', 'number', 'status', 'action'];
@@ -83,7 +90,7 @@ export class UcamSiteTable {
           texto,
           href,
           fora: !!href && /^https?:\/\//i.test(href),
-          situacao: c.kind === 'status' && texto ? (obj?.status === 'aberta' || obj?.status === 'atencao' ? obj.status : '') : null,
+          situacao: c.kind === 'status' && texto ? situacaoDe(obj?.status) : null,
         };
       }),
     })),

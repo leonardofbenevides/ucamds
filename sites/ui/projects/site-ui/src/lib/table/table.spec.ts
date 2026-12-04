@@ -9,7 +9,7 @@ const COLUNAS: UcamSiteTableColumn[] = [
   { key: 'm', label: 'Material', kind: 'action', labelHidden: true },
 ];
 const LINHAS: UcamSiteTableRow[] = [
-  { cells: { d: '27 nov 2026', t: 'Lançamento', s: { label: 'Inscrições abertas', status: 'aberta' }, m: { label: 'Boletim', href: 'https://exemplo.org/b.pdf' } } },
+  { cells: { d: '27 nov 2026', t: 'Lançamento', s: { label: 'Inscrições abertas', status: 'open' }, m: { label: 'Boletim', href: 'https://exemplo.org/b.pdf' } } },
   { closed: true, cells: { d: '10 out 2026', t: 'Reunião', s: 'Realizado', m: { label: 'Ata', href: '/ata' } } },
 ];
 
@@ -44,9 +44,15 @@ describe('table[ucamSiteTable]', () => {
   it('situação é ponto e palavra; aberta e atenção levam data-situacao, o resto não', () => {
     const sits = [...monta(Hospede).el.querySelectorAll('.ucam-site-table__situacao')];
     expect(sits.map((s) => [s.textContent, s.getAttribute('data-situacao')])).toEqual([
-      ['Inscrições abertas', 'aberta'],
+      ['Inscrições abertas', 'open'],
       ['Realizado', null],
     ]);
+  });
+
+  it('"aberta", o nome da 0.30, ainda vale e vira "open", o do vocabulário', () => {
+    const rows = [{ cells: { s: { label: 'Inscrições abertas', status: 'aberta' } } }];
+    const { el } = monta(Hospede, { columns: [{ key: 's', label: 'Situação', kind: 'status' }], rows });
+    expect(el.querySelector('.ucam-site-table__situacao')!.getAttribute('data-situacao')).toBe('open');
   });
 
   it('link para fora abre em nova aba e avisa; o de dentro, não', () => {

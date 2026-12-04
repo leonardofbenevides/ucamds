@@ -56,7 +56,7 @@
     {
       "parte": "situacao",
       "obrigatorio": false,
-      "descricao": "Ponto e palavra. data-situacao=\"aberta\" (verde), \"atencao\" (âmbar) ou sem valor (cinza).",
+      "descricao": "Ponto e palavra. data-situacao=\"open\" (verde: inscrição aberta; o nome é o do vocabulário de estados), \"atencao\" (âmbar) ou sem valor (cinza).",
       "classe": "ucam-site-table__situacao"
     },
     {
@@ -93,7 +93,7 @@
     },
     {
       "nome": "rows",
-      "tipo": "{ cells: Record<string, string | number | { label: string; href?: string; status?: 'aberta' | 'atencao' } | null>; closed?: boolean }[]",
+      "tipo": "{ cells: Record<string, string | number | { label: string; href?: string; status?: 'open' | 'atencao' } | null>; closed?: boolean }[]",
       "obrigatorio": true,
       "descricao": "As linhas. A célula de status leva { label, status }; a de action, { label, href }. closed marca o que já passou."
     }
@@ -145,7 +145,7 @@
   "exemplos": [
     {
       "titulo": "Agenda",
-      "codigo": "<table class=\"ucam-site-table\">\n  <caption class=\"ucam-site-table__legenda\">Agenda e editais</caption>\n  <thead><tr><th scope=\"col\">Data</th><th scope=\"col\">O quê</th><th scope=\"col\">Situação</th></tr></thead>\n  <tbody>\n    <tr><td class=\"ucam-site-table__data\" data-label=\"Data\">27 nov 2026</td><td class=\"ucam-site-table__titulo\" data-label=\"O quê\">Lançamento do NIC</td><td data-label=\"Situação\"><span class=\"ucam-site-table__situacao\" data-situacao=\"aberta\">Inscrições abertas</span></td></tr>\n  </tbody>\n</table>"
+      "codigo": "<table class=\"ucam-site-table\">\n  <caption class=\"ucam-site-table__legenda\">Agenda e editais</caption>\n  <thead><tr><th scope=\"col\">Data</th><th scope=\"col\">O quê</th><th scope=\"col\">Situação</th></tr></thead>\n  <tbody>\n    <tr><td class=\"ucam-site-table__data\" data-label=\"Data\">27 nov 2026</td><td class=\"ucam-site-table__titulo\" data-label=\"O quê\">Lançamento do NIC</td><td data-label=\"Situação\"><span class=\"ucam-site-table__situacao\" data-situacao=\"open\">Inscrições abertas</span></td></tr>\n  </tbody>\n</table>"
     }
   ],
   "boas_praticas": [

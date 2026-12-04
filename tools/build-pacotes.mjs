@@ -586,8 +586,11 @@ for (const montar of [tokens, css, siteCss, siteUi, ui, elements, agentes]) {
   // abre o projeto num editor com agente, e é o arquivo que o agente lê primeiro.
   // O CHANGELOG vai junto pela mesma razão: quem atualiza só o @ucamds/ui
   // precisa saber o que a versão trouxe sem ter o kit dos agentes instalado.
+  // Os pacotes dos Sites levam o AGENTS dos Sites: o da aplicação abre com
+  // "aplicação importa <ucam-*>", a regra errada para um site.
+  const doSite = montar === siteCss || montar === siteUi;
   for (const f of ['AGENTS.md', 'CHANGELOG.md']) {
-    const origem = join(DIST, 'agentes', f);
+    const origem = join(DIST, 'agentes', doSite && f === 'AGENTS.md' ? 'AGENTS.sites.md' : f);
     if (montar !== agentes && existsSync(origem)) cpSync(origem, join(dir, f));
   }
   const tgz = empacotar(dir);

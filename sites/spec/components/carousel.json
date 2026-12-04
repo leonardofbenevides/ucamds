@@ -41,6 +41,12 @@
       "classe": "ucam-site-carousel__topo"
     },
     {
+      "parte": "titulo",
+      "obrigatorio": false,
+      "descricao": "O título projetado (<h2> ou <h3>, no nível da página). A peça desenha a letra e zera a margem, para não depender do reset do site hospedeiro.",
+      "classe": "ucam-site-carousel__titulo"
+    },
+    {
       "parte": "controles",
       "obrigatorio": false,
       "descricao": "<div> com a contagem e as duas setas. Só aparecem quando a fileira passa da largura; sem script (Trilho A), a página decide se os liga.",

@@ -104,6 +104,31 @@ export function construirCss({ raiz = ROOT } = {}) {
 .ucam-site *::after {
   box-sizing: border-box;
 }
+/* O que a peça não deixa para o reset do site hospedeiro. Uma página que
+ * carrega só esta folha (o NIC, um WordPress) não tem o preflight do Tailwind,
+ * e sem estas três regras a mídia em linha abria o vão da linha de base, o
+ * botão e o campo caíam na letra do navegador (Arial 13px) e ganhavam 1px de
+ * padding. Em :where(), para qualquer peça vencer. A sonda
+ * tools/sonda-sites-reset.mjs renderiza toda demo com e sem reset e cobra
+ * que nada mude. */
+.ucam-site :where(img),
+.ucam-site :where(video),
+.ucam-site :where(svg),
+.ucam-site :where(canvas) {
+  vertical-align: middle;
+}
+.ucam-site :where(button),
+.ucam-site :where(input),
+.ucam-site :where(select),
+.ucam-site :where(textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+.ucam-site :where(button),
+.ucam-site :where(input) {
+  padding-block: 0;
+}
 /* O ÍCONE. O markup é o do sprite compartilhado — um svg com a classe ic e um
  * use apontando para o símbolo —, e um svg sem inline-size estica até o
  * contêiner. A regra morava só na folha do site de docs: quem copiava a demo
@@ -1084,6 +1109,7 @@ ${acima('duas-colunas')} {
   background: ${V('color-surface-default')};
   color: ${V('color-text-primary')};
   box-shadow: ${V('elevation-popover')};
+  text-decoration: none;
   transform: translateY(-200%);
 }
 .ucam-site-skip:focus {
@@ -1302,6 +1328,8 @@ ${acima('desktop-largo')} {
   padding: ${V('space-inline-xs')};
   border-radius: ${V('radius-control')};
   background: ${V('color-surface-default')};
+  color: inherit;
+  text-decoration: none;
   line-height: 0;
 }
 .ucam-site-footer__selo img {
@@ -1977,6 +2005,14 @@ ${acima('duas-colunas')} {
   flex-wrap: wrap;
   align-items: center;
   gap: ${V('space-inline-sm')} ${V('space-stack-md')};
+}
+/* O título é da peça: sem margem nem letra emprestadas do navegador ou do reset. */
+.ucam-site-carousel__titulo {
+  margin: 0;
+  color: ${V('color-text-primary')};
+  font-size: ${V('typography-title-font-size')};
+  font-weight: ${V('typography-title-font-weight')};
+  line-height: ${V('typography-title-line-height')};
 }
 .ucam-site-carousel__controles {
   display: flex;
@@ -2851,11 +2887,11 @@ ${acima('grade-completa')} {
   border-radius: ${V('radius-pill')};
   background: ${V('color-border-strong')};
 }
-.ucam-site-table__situacao[data-situacao="aberta"] {
+.ucam-site-table__situacao[data-situacao="open"] {
   color: ${V('color-feedback-success-foreground')};
   font-weight: ${V('typography-action-font-weight')};
 }
-.ucam-site-table__situacao[data-situacao="aberta"]::before {
+.ucam-site-table__situacao[data-situacao="open"]::before {
   background: ${V('color-feedback-success-border')};
 }
 .ucam-site-table__situacao[data-situacao="atencao"] {

@@ -421,11 +421,59 @@ Uma linha por achado: severidade (erro / aviso), regra (ADR ou contrato), onde, 
 ${checklist()}
 `;
 
+/* ------------------------------------------------------- AGENTS dos Sites --- */
+// O AGENTS.md que viaja nos pacotes @ucamds/site-css e @ucamds/site-ui. Até a
+// 0.32 eles levavam o da aplicação, que abre com "aplicação importa <ucam-*>":
+// o agente de um site lia a regra errada primeiro (o saber-mais, 03/12/2026).
+// Este fala só dos Sites e manda ao mesmo MCP, com familia: "site".
+const agentsSitesMd = `# UCAMDS Sites — instruções para agentes e desenvolvedores
+
+> Gerado de \`sites/spec/\` pelo UCAMDS ${VERSAO} (\`tools/build-agentes.mjs\`). Não editar à mão: a próxima versão do pacote sobrescreve.
+
+Este projeto é um **site público** da UCAM (candidomendes.edu.br, CENPRE, Campos, páginas de programa) e segue o **UCAMDS Sites**: ${sites.length} peças sobre as mesmas fundações da aplicação (ADR-067), com base no bordô do site da Candido Mendes (ADR-079). A fonte da verdade são os contratos; quando este texto e um contrato divergirem, **vale o contrato**.
+
+## Regras de ouro
+
+1. Monte a página com as peças do catálogo abaixo, copiando a marcação da demo. Peça que o catálogo não tem é pedido ao design system, não componente local. Os Sites entregam componentes, não seções nem páginas prontas: o arranjo é da página.
+2. Classes \`.ucam-site-*\` sob um ancestral \`.ucam-site\`. Nunca \`<ucam-*>\`, \`.ucam-btn\` nem \`--ucam-*\` da aplicação: eles não pintam numa página que só carrega esta folha.
+3. Cor, espaço, raio e tipografia só por token semântico \`--ucam-site-*\`. Nada de hex, nada de primitiva (\`--ucam-site-wine-600\`), nada de valor arbitrário.
+4. A folha não precisa de reset (nem o preflight do Tailwind, nem outro): cada peça declara o que desenha. A página pode ter reset próprio; a peça sai igual com e sem ele.
+5. Antes de concluir, rode \`ucam_check_usage\` (ou \`npx ucam-ds checar <arquivo>\`) e corrija todo erro.
+
+## Instalação
+
+- CSS puro (WordPress, HTML): \`@ucamds/site-css\` — \`${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucamds-site-css-${VERSAO}.tgz\`, depois \`<link>\` para \`css/ucam-site-fonts.css\` e \`css/ucam-site.css\`, e o sprite de \`icons/sprite.svg\`.
+- Angular: \`@ucamds/site-ui\` — diretivas finas sobre a mesma folha (\`a[ucamSiteButton]\`, \`section[ucamSiteHero]\`…), sem estilo próprio; pede a folha na mesma versão.
+- Agente: \`@ucamds/ds-mcp\` — \`${recursos.publicacao.host}${recursos.publicacao.pacotes}/ucamds-ds-mcp-${VERSAO}.tgz\`, servidor MCP \`ucamds\`.
+
+## Como trabalhar
+
+Passe \`familia: "site"\` ao servidor MCP \`ucamds\`.
+
+| Pergunta | Ferramenta MCP |
+|---|---|
+| Que peças existem? | \`ucam_list_components({ familia: "site" })\` |
+| Qual é a marcação e a API de uma peça? | \`ucam_get_component({ id, familia: "site" })\` (devolve o HTML da demo e o uso em Angular) |
+| Que cor, espaço ou raio uso? | \`ucam_get_tokens({ familia: "site" })\` |
+| Isto está certo? | \`ucam_check_usage\` (reconhece \`.ucam-site-*\` e reprova primitiva) |
+| O que mudou desde a versão que o site usa? | \`ucam_get_changes\` |
+
+Sem o MCP, os mesmos dados estão em \`node_modules/@ucamds/ds-mcp/spec/sites/\`.
+
+## Catálogo (${sites.length} peças)
+
+Pela classe raiz. A diretiva Angular e a demo vêm em \`ucam_get_component\`.
+
+${porCategoria(sites, (c) => `\`${c.implementacao.trilho_a.raiz}\``)}
+`;
+
 /* ---------------------------------------------------------------- gravar --- */
 
 rmSync(SAIDA, { recursive: true, force: true });
 mkdirSync(SAIDA, { recursive: true });
 
+// Antes do AGENTS.md: ele é o marco de data que o check-agentes compara.
+writeFileSync(join(SAIDA, 'AGENTS.sites.md'), agentsSitesMd, 'utf8');
 writeFileSync(join(SAIDA, 'AGENTS.md'), agentsMd, 'utf8');
 writeFileSync(join(SAIDA, 'llms.txt'), llms, 'utf8');
 for (const [nome, conteudo] of [['ucam-ds', skillDs], ['ucam-migrate', skillMigrate], ['ucam-audit', skillAudit]]) {
