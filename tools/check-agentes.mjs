@@ -111,11 +111,15 @@ const skills = Object.fromEntries(
 //    lê, ou o llms.txt o aponta. Spec que chega no pacote e ninguém alcança é
 //    peso morto que passa por completude.
 const RAIZ_SPEC = join(KIT, 'spec');
+// Contados à parte: o rodapé dizia "N arquivo(s) de spec sem quem os alcance"
+// com N = todos os avisos, e o aviso da ADR mais recente virava arquivo perdido.
+let semAlcance = 0;
 for (const p of arquivosDe(RAIZ_SPEC)) {
   const rel = relative(RAIZ_SPEC, p).replace(/\\/g, '/');
   // Os contratos são lidos por diretório, não um a um.
   if (rel.startsWith('components/') || rel.startsWith('sites/components/')) continue;
   const alcancado = nucleo.includes(`'${rel}'`) || llms.includes(rel);
+  if (!alcancado) semAlcance++;
   if (!alcancado) avisos.push(`spec/${rel} vai no pacote e nada o alcança: nenhuma ferramenta o lê e o llms.txt não o aponta`);
 }
 
@@ -171,6 +175,6 @@ if (problemas.length) {
   // está olhando o relógio da própria máquina, e um carimbo em UTC três horas
   // à frente lê como se o build fosse do futuro.
   const d = new Date(marco).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-  const alcance = avisos.length ? `${avisos.length} arquivo(s) de spec sem quem os alcance` : 'spec inteira alcançável';
+  const alcance = semAlcance ? `${semAlcance} arquivo(s) de spec sem quem os alcance` : 'spec inteira alcançável';
   console.log(`✓ ${rotulo}  gerado em ${d} · ${ferramentas.length} ferramentas, todas citadas · ${alcance}`);
 }
