@@ -59,7 +59,7 @@ if (!achaChrome()) {
 }
 
 /* ---------------------------------------------------------------- sondas --- */
-const ORDEM = ['erros', 'nomes', 'rolagem', 'alvos', 'foco', 'estados', 'mortos', 'mudas'];
+const ORDEM = ['erros', 'nomes', 'rolagem', 'celular', 'alvos', 'foco', 'estados', 'mortos', 'mudas'];
 const SONDAS = [];
 for (const n of ORDEM) {
   if (SO && !SO.includes(n)) continue;

@@ -37,6 +37,8 @@ const TELAS = {
     `document.querySelector('button').addEventListener('click', function () { this.dataset.x = '1'; this.title = 'x'; });`),
   larga: pagina(`<h1>Larga</h1><div style="width:900px;height:20px;background:#ccc">tira larga</div>`),
   quebrada: pagina(`<h1>Quebrada</h1>`, `naoExiste();`),
+  cartao: pagina(`<h1>Cartão</h1><div style="overflow:hidden;width:200px"><span class="cnpj" style="display:inline-block;width:260px">12.345.678/0001-95</span></div>
+<table class="ucam-table" style="display:block"><tbody style="display:block"><tr style="display:block"><td style="display:block;width:20px;overflow-wrap:anywhere">Associação</td></tr></tbody></table>`),
   recortada: pagina(`<h1>Recortada</h1><div class="corta"><button type="button" style="width:200px" aria-pressed="false">Encostado</button></div>`,
     `document.querySelector('button').addEventListener('click', function () { this.setAttribute('aria-pressed', 'true'); });`),
 };
@@ -50,7 +52,7 @@ test('sondas: cada defeito plantado é acusado e a tela boa passa', { skip: semC
     let saida;
     try {
       saida = execFileSync(process.execPath, ['tools/sondas.mjs', '--raiz', raiz, '--excecoes', join(raiz, 'sem-excecoes.json'),
-        '--so', 'erros,nomes,rolagem,foco,mortos,mudas', '--json', '--paralelo', '3'], { cwd: ROOT, encoding: 'utf8' });
+        '--so', 'erros,nomes,rolagem,celular,foco,mortos,mudas', '--json', '--paralelo', '3'], { cwd: ROOT, encoding: 'utf8' });
     } catch (e) { saida = e.stdout; } // saída 1 é o esperado: há defeitos plantados
     const { novos } = JSON.parse(saida);
     const de = (tela, sonda) => novos.filter((n) => n.tela === `fixture/${tela}` && n.sonda === sonda).map((n) => n.chave);
@@ -62,6 +64,9 @@ test('sondas: cada defeito plantado é acusado e a tela boa passa', { skip: semC
     assert.ok(de('semnome', 'nomes').some((c) => /aria-describedby="nao-existe"/.test(c)), 'nomes: a referência quebrada');
     assert.ok(de('larga', 'rolagem').some((c) => /320/.test(c)), 'rolagem: a tira de 900px no telefone');
     assert.ok(de('quebrada', 'erros').some((c) => /naoExiste/.test(c)), 'erros: o ReferenceError');
+    assert.ok(de('cartao', 'celular').some((c) => /^cortado: cnpj/.test(c)), 'celular: o número que passa da borda de quem recorta');
+    assert.ok(de('cartao', 'celular').some((c) => /^espremida/.test(c)), 'celular: a célula de 20px com texto');
+    assert.ok(de('cartao', 'celular').every((c) => !/toque não emulado/.test(c)), 'celular: o toque tem de estar emulado');
     assert.ok(de('recortada', 'foco').some((c) => /anel recortado/.test(c)), 'foco: o anel cortado pelo pai');
   } finally {
     rmSync(raiz, { recursive: true, force: true });

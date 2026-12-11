@@ -53,7 +53,10 @@ const PARADA = `(() => {
         const corta = (v) => /(auto|scroll|hidden|clip)/.test(v);
         if (!corta(sa.overflowX) && !corta(sa.overflowY)) continue;
         const b = a.getBoundingClientRect();
-        const bl = b.left + a.clientLeft, bt = b.top + a.clientTop, br = bl + a.clientWidth, bb = bt + a.clientHeight;
+        // overflow: clip com overflow-clip-margin deixa pintar essa margem além
+        // da caixa (a meta da barra de título, 11/12/2026): não é recorte.
+        const mc = /clip/.test(sa.overflowX + sa.overflowY) ? parseFloat(sa.overflowClipMargin) || 0 : 0;
+        const bl = b.left + a.clientLeft - mc, bt = b.top + a.clientTop - mc, br = b.left + a.clientLeft + a.clientWidth + mc, bb = b.top + a.clientTop + a.clientHeight + mc;
         const dentro = r.right > bl && r.left < br && r.bottom > bt && r.top < bb;
         const sx = corta(sa.overflowX) && (r.left - ext < bl - 0.5 || r.right + ext > br + 0.5);
         const sy = corta(sa.overflowY) && (r.top - ext < bt - 0.5 || r.bottom + ext > bb + 0.5);

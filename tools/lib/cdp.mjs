@@ -164,7 +164,10 @@ export async function abreNavegador({ raiz = null } = {}) {
       // recolhida, tema, favoritos): mesma origem, mesmo contexto.
       try { await cmd('Storage.clearDataForOrigin', { origin: new URL(url).origin, storageTypes: 'local_storage,session_storage' }); } catch {}
       await cmd('Emulation.setDeviceMetricsOverride', { width: largura, height: altura, deviceScaleFactor: 1, mobile });
-      if (mobile) await cmd('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      // Desliga também: a página é a mesma entre sondas, e o toque ligado a
+      // 390px seguia valendo a 1440 — (hover: none) escondia o que só aparece
+      // com ponteiro (o botão de copiar) das sondas que vêm depois.
+      await cmd('Emulation.setTouchEmulationEnabled', mobile ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
       const carregou = uma('Page.loadEventFired');
       await cmd('Page.navigate', { url });
       await Promise.race([carregou, dorme(15000)]);

@@ -3119,6 +3119,24 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
     row-gap: var(--ucam-space-inline-xs);
   }
   .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))):has(> .ucam-segmented) > * { grid-column: 1; }
+  /* O VALOR QUE NÃO QUEBRA DESCE PARA BAIXO DO RÓTULO SÓ QUANDO NÃO CABE
+   * (11/12/2026, varredura a 320px). CNPJ, CPF e o selo com prazo são uma
+   * peça só: na coluna do valor (98px a 320) o CNPJ do Sicoob passava 29px
+   * da borda do cartão, o CPF dos Usuários 11, o "Aguardando candidato" da
+   * fila da isenção 30. Fileira que quebra no lugar da grade: o rótulo tem a
+   * mesma largura da trilha da ficha, então o que cabe fica idêntico; o que
+   * não cabe vai inteiro para a linha de baixo, sem cortar nem partir o
+   * número no meio. */
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))):has(> :is(.ucam-id, .ucam-codigo, .td--linha):only-child) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))):has(> :is(.ucam-id, .ucam-codigo, .td--linha):only-child)::before {
+    flex: 0 0 max(6.5rem, 38%);
+    max-inline-size: 100%;
+  }
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))) > :is(.ucam-id, .ucam-codigo, .td--linha):only-child { max-inline-size: 100%; }
   /* PESSOA FORA DA PRIMEIRA CÉLULA (a coordenação de um curso): avatar e
    * nome na MESMA linha do valor. A regra da ficha manda todo filho para a
    * coluna do valor, um embaixo do outro — o avatar ficava sozinho numa
@@ -12927,6 +12945,10 @@ a.ucam-list-item__titulo:not(.ucam-link):focus-visible { outline: none; }
 }
 
 .ucam-timeline__tempo {
+  /* Sempre a terceira trilha: sem o papel (o aluno vê a Coordenação, não um
+   * cargo), a hora caía na trilha do meio, de 0px, e saía 12px para fora do
+   * cartão a 320px (Meu requerimento, 11/12/2026). */
+  grid-column: 3;
   margin-inline-start: auto;
   white-space: nowrap;
   font-size: var(--ucam-typography-caption-font-size);
@@ -15058,7 +15080,15 @@ ${abaixo('controle-deitado')} {
   font-size: var(--ucam-typography-body-sm-font-size);
   color: var(--ucam-color-text-secondary);
   min-inline-size: 0;
-  overflow: hidden;
+  /* clip com margem do anel, e não hidden (11/12/2026): o botão de copiar
+   * do identificador tem 20px, a altura exata da meta, e o anel de foco
+   * saía cortado em cima e embaixo (Cadastro de turma, Meu requerimento —
+   * a sonda de foco só viu quando o toque parou de vazar entre sondas). As
+   * reticências continuam: text-overflow vale com clip. Comprimento fixo:
+   * o Chrome 158 zera overflow-clip-margin com var() dentro de calc(), e o
+   * anel no botão chega a 3px. */
+  overflow: clip;
+  overflow-clip-margin: 0.25rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
