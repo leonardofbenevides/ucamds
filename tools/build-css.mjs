@@ -3024,6 +3024,49 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
   }
   .ucam-table tbody tr > :is(th, td):not(.td--selecao):nth-child(1 of :not(.td--selecao, .td--expansor))::before { content: none; }
   .ucam-table tbody tr > :is(th, td):empty::before { content: none; }
+  /* A LINHA DE TOTAIS VIRA O ÚLTIMO CARTÃO (11/12/2026, varredura de
+   * celular). Só o tbody empilhava: o tfoot continuava uma linha de tabela
+   * e passava da tela — o total dos Recebimentos ficava 444px para fora, o
+   * da Evasão por curso 315. O "Total" é o título; cada valor é um par
+   * rótulo e valor, com o nome da coluna (data-label, pelo tabelaScript). */
+  .ucam-table tfoot { display: block; }
+  .ucam-table tfoot tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--ucam-space-inline-xs);
+    padding: var(--ucam-space-inset-sm) var(--ucam-space-inset-md);
+    border-block-start: 1px solid var(--ucam-color-border-default);
+  }
+  .ucam-table tfoot tr > :is(th, td) {
+    padding: 0;
+    border: 0;
+    text-align: start;
+    inline-size: auto;
+    white-space: normal !important;
+  }
+  .ucam-table tfoot tr > th { display: block; }
+  .ucam-table tfoot tr > td {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+    column-gap: var(--ucam-space-inline-sm);
+    align-items: baseline;
+  }
+  .ucam-table tfoot tr > td:empty { display: none; }
+  /* NO CARTÃO O NOME QUEBRA (11/12/2026, varredura de celular). "Não quebrar
+   * no meio" é regra da tabela em colunas, que rola quando não cabe; o cartão
+   * não rola, e "Associação Sociedade Brasileira de Instrução" saía 119px
+   * cortada (Mantenedoras), as disciplinas da Pós também. A célula de uma
+   * linha (selo + prazo, td--linha) quebra pelo mesmo motivo. */
+  .ucam-table.ucam-table tbody .td--pessoa__nome,
+  .ucam-table.ucam-table[data-apertada] tbody .td--pessoa__texto > .td--pessoa__nome { white-space: normal; }
+  .ucam-table.ucam-table tbody .td--linha { flex-wrap: wrap; white-space: normal; row-gap: 0; }
+  .ucam-table tfoot tr > td::before {
+    content: attr(data-label);
+    font-size: var(--ucam-typography-caption-font-size);
+    line-height: var(--ucam-typography-caption-line-height);
+    color: var(--ucam-color-text-secondary);
+    font-weight: var(--ucam-typography-body-font-weight);
+  }
   /* QUEM DÁ NOME AO CARTÃO É O CABEÇALHO DA LINHA (02/12/2026, passada de
    * celular). Com th[scope=row] fora da primeira coluna — Processos do
    * Diploma: número do processo, depois o aluno —, o cartão abria com "—"
@@ -13392,8 +13435,13 @@ figure:has(> .ucam-citacao) { margin: 0; }
   display: flex;
   gap: 2px;
 }
+/* Os segmentos CEDEM o vão (11/12/2026, varredura de celular): com flex none,
+ * as partes somavam 100% mais 2px por vão e a última passava da trilha, cortada
+ * pelo overflow sem sinal (6px na isenção a 390). Encolhem na proporção da
+ * largura, e a soma cabe. */
 .ucam-progress--segmentada .ucam-progress__fill {
-  flex: none;
+  flex: 0 1 auto;
+  min-inline-size: 0;
   border-radius: 0;
 }
 

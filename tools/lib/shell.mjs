@@ -9606,6 +9606,17 @@ export const tabelaScript = `
         if (nomes[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', nomes[i]);
       });
     }); });
+    /* A LINHA DE TOTAIS também (11/12/2026, varredura de celular): sem
+     * rótulo, o tfoot não tinha como virar cartão e passava da tela — o
+     * total do dia nos Recebimentos ficava 444px para fora. O "Total" ocupa
+     * várias colunas (colspan), então a coluna conta pelo colspan. */
+    if (tabela.tFoot) Array.prototype.forEach.call(tabela.tFoot.rows, function (tr) {
+      var col = 0;
+      Array.prototype.forEach.call(tr.children, function (td) {
+        if (nomes[col] && !td.hasAttribute('data-label') && td.tagName === 'TD') td.setAttribute('data-label', nomes[col]);
+        col += td.colSpan || 1;
+      });
+    });
   }
 
   // O contêiner de rolagem mais próximo — é contra ele que o sticky mede.
