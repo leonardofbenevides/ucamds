@@ -651,6 +651,14 @@
     "lista-em-duas-colunas": {
       "$value": "64rem",
       "$description": "Largura do CARTÃO que carrega uma lista de itens (.ucam-card com .ucam-list como filho é contêiner 'lista') a partir da qual a lista vai a duas colunas, na ordem de leitura (1 2 / 3 4). Medido em 29/09/2026 na fila do painel gerencial do Protocolo: a 1920 o cartão tinha 1547px, e nome e data de cada linha ficavam a 1198px um do outro. 64rem = duas colunas de 32rem, e cada linha de 32rem ainda leva avatar, nome, assunto, dois marcadores e o tempo sem reticência. Abaixo, uma coluna, com o conteúdo da linha parando em 40rem."
+    },
+    "acoes-no-pe": {
+      "$value": "20rem",
+      "$description": "Largura do invólucro da tabela empilhada (contêiner 'tabela') abaixo da qual a linha com DUAS ou mais ações leva as ações para o pé do cartão, alinhadas ao fim, em vez do canto do título. Medido a 320px em 11/12/2026 nos Usuários do Gerencial: o invólucro media 278px, editar e bloquear levavam 72px do canto, e 'Adriana Moreira Lopes' quebrava em três linhas ao lado do avatar. A 390px o invólucro tem 348px e o nome cabe em uma; uma ação só (36px) não aperta o título e fica no canto."
+    },
+    "selo-sob-rotulo": {
+      "$value": "20rem",
+      "$description": "Largura do invólucro da tabela empilhada (contêiner 'tabela') abaixo da qual a célula de SELO COM APOIO (selo e, embaixo, a linha que o explica) põe o rótulo em cima e o par na largura do cartão. Medido a 320px em 11/12/2026 no Acompanhamento da isenção: 'Aguardando documento' mede 190px e a coluna do valor tinha 126, e o selo saía cortado na borda. O selo sozinho não precisa disto: ele desce para baixo do rótulo só quando não cabe."
     }
   },
   "focus": {

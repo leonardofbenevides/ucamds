@@ -3060,6 +3060,13 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
   .ucam-table.ucam-table tbody .td--pessoa__nome,
   .ucam-table.ucam-table[data-apertada] tbody .td--pessoa__texto > .td--pessoa__nome { white-space: normal; }
   .ucam-table.ucam-table tbody .td--linha { flex-wrap: wrap; white-space: normal; row-gap: 0; }
+  /* E o nowrap ESCRITO NA CÉLULA também cede (11/12/2026, a 320px): as telas
+   * põem style="white-space:nowrap" em data e faixa para a tabela em colunas,
+   * e o style vence a folha. "2026.0206 a 2026.0208" saía cortado na borda
+   * do cartão dos Lotes do Diploma. O identificador e o código continuam
+   * inteiros: quem não cabe desce para baixo do rótulo (regra adiante). */
+  .ucam-table.ucam-table tbody tr > :is(th, td)[style*="nowrap"] { white-space: normal !important; }
+  .ucam-table.ucam-table tbody :is(.ucam-id, .ucam-codigo) { white-space: nowrap; }
   .ucam-table tfoot tr > td::before {
     content: attr(data-label);
     font-size: var(--ucam-typography-caption-font-size);
@@ -3127,16 +3134,16 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
    * mesma largura da trilha da ficha, então o que cabe fica idêntico; o que
    * não cabe vai inteiro para a linha de baixo, sem cortar nem partir o
    * número no meio. */
-  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))):has(> :is(.ucam-id, .ucam-codigo, .td--linha):only-child) {
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))):has(> :is(.ucam-id, .ucam-codigo, .td--linha, .ucam-badge):only-child) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
   }
-  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))):has(> :is(.ucam-id, .ucam-codigo, .td--linha):only-child)::before {
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))):has(> :is(.ucam-id, .ucam-codigo, .td--linha, .ucam-badge):only-child)::before {
     flex: 0 0 max(6.5rem, 38%);
     max-inline-size: 100%;
   }
-  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))) > :is(.ucam-id, .ucam-codigo, .td--linha):only-child { max-inline-size: 100%; }
+  .ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))) > :is(.ucam-id, .ucam-codigo, .td--linha, .ucam-badge):only-child { max-inline-size: 100%; }
   /* PESSOA FORA DA PRIMEIRA CÉLULA (a coordenação de um curso): avatar e
    * nome na MESMA linha do valor. A regra da ficha manda todo filho para a
    * coluna do valor, um embaixo do outro — o avatar ficava sozinho numa
@@ -3367,6 +3374,37 @@ ${contentorAbaixo('tabela-empilhada', 'tabela')} {
  * recuo da beira empurrava o título 16px para dentro dos rótulos; e a célula
  * do detalhe de uma linha expandida tem o recuo próprio dela. Mesma
  * especificidade da regra acima, escrita depois. */
+/* DUAS AÇÕES OU MAIS VÃO AO PÉ DO CARTÃO no telefone estreito (11/12/2026,
+ * varredura a 320px). No canto do título, editar e bloquear levavam 72px de
+ * um invólucro de 278 e "Adriana Moreira Lopes" quebrava em três linhas ao
+ * lado do avatar (Usuários do Gerencial). No pé, alinhadas ao fim, o título
+ * ganha a largura toda. order só move o desenho: a ordem do Tab segue a do
+ * DOM, em que as ações já são a última célula. Uma ação só fica no canto. */
+${contentorAbaixo('acoes-no-pe', 'tabela')} {
+  .ucam-table.ucam-table tbody tr > .td--acoes:has(.ucam-btn ~ .ucam-btn) {
+    grid-column: 2 / -1;
+    grid-row: auto;
+    order: 99;
+    justify-self: end;
+  }
+  .ucam-table.ucam-table tbody tr:has(> .td--acoes .ucam-btn ~ .ucam-btn):not(:has(> .td--expansor)) > :is(th, td):not(.td--selecao):nth-child(1 of :not(.td--selecao, .td--expansor)) { grid-column: 2 / -1; }
+}
+
+/* SELO COM APOIO NO TELEFONE ESTREITO: rótulo em cima (11/12/2026, a
+ * 320px). "Aguardando documento" e "ementa não enviada" ficavam na coluna do
+ * valor, de 126px, e o selo de 190 saía cortado (Acompanhamento da isenção).
+ * O par não pode virar fileira que quebra — o apoio subiria para o lado do
+ * selo —, então abaixo do degrau a célula vira uma coluna, como a do
+ * segmentado. */
+${contentorAbaixo('selo-sob-rotulo', 'tabela')} {
+  .ucam-table.ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))):has(> .ucam-badge:first-child + *) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--ucam-space-inline-xs);
+  }
+  .ucam-table.ucam-table tbody tr > :is(th, td):not(.td--selecao):not(.td--acoes):not(.td--expansor):not(:nth-child(1 of :not(.td--selecao, .td--expansor))):has(> .ucam-badge:first-child + *) > * { grid-column: 1; }
+}
+
+
 ${contentorAbaixo('tabela-empilhada', 'tabela')} {
   .ucam-table :is(th, td):first-child:not(.th--selecao, .td--selecao) { padding-inline-start: 0; }
   .ucam-table :is(th, td):last-child:not(.th--selecao, .td--selecao) { padding-inline-end: 0; }
@@ -4831,6 +4869,14 @@ ${SISTEMAS.map((s, i) => '.ucam-avatar[data-cor="' + (i + 1) + '"] { --ucam-avat
   flex: none;
   margin-inline-start: auto;
 }
+/* QUANDO O QUE VEM DEPOIS É TEXTO, ele desce antes de esmagar o título
+ * (11/12/2026, varredura a 320px). Nos cartões de setor do Protocolo ›
+ * Gerencial, "nenhum fora do prazo" ficava inteiro à direita e o bloco do
+ * título encolhia a 46px: "Fina…", "Boletos / e…". O título tem piso de
+ * 9rem; abaixo dele a frase vai para a linha de baixo. Botão, menu e estrela
+ * não entram: são estreitos e moram no canto. */
+.ucam-card__cabecalho:has(> .ucam-card__apoio:last-child) { flex-wrap: wrap; row-gap: var(--ucam-space-inline-xs); }
+.ucam-card__cabecalho:has(> .ucam-card__apoio:last-child) > .ucam-card__cabecalho-texto { min-inline-size: min(9rem, 100%); }
 
 /* Os dois degraus NÃO-padrão da prop elevation.
  *

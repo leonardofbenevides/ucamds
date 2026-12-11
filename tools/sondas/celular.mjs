@@ -52,6 +52,25 @@ const MEDE = `(() => {
     const ar = c.a.getBoundingClientRect();
     if (r.right > ar.right + 2 && ar.width > 40) out.push('cortado: ' + nome(e) + ' em ' + nome(c.a));
   });
+  // 2b. TEXTO solto que passa da borda (11/12/2026): "2026.0206 a 2026.0…"
+  // nos Lotes do Diploma era texto direto da célula, sem elemento — a medida
+  // por elemento não via. Reticências declaradas (text-overflow) são escolha.
+  const tw = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+    const e = t.parentElement;
+    if (!t.textContent.trim() || !e || !e.offsetParent || e.closest('.ucam-sr-only, [hidden], [aria-hidden=true]')) continue;
+    const rg = document.createRange(); rg.selectNodeContents(t);
+    const r = rg.getBoundingClientRect();
+    if (!r.width) continue;
+    let c = null;
+    for (let a = e; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.overflowX !== 'visible') { c = { a, rola: s.overflowX === 'auto' || s.overflowX === 'scroll', reticencia: s.textOverflow === 'ellipsis' }; break; }
+    }
+    if (!c || c.rola || c.reticencia) continue;
+    const ar = c.a.getBoundingClientRect();
+    if (r.right > ar.right + 2 && ar.width > 40) out.push('texto cortado: "' + t.textContent.trim().slice(0, 24) + '" em ' + nome(c.a));
+  }
   // 3. cartão que abre com travessão
   raiz.querySelectorAll('.ucam-table tbody tr').forEach((tr) => {
     const t = tr.querySelector(':scope > th[scope=row]') || tr.querySelector(':scope > :not(' + FORA + ')');
